@@ -1002,32 +1002,36 @@ export default function App() {
             className="fixed inset-0 z-[9999] bg-neutral-950"
           >
             <EdgeBlurMarqueeHero
-              images={INTRO_IMAGES}
-              rows={3}
-              speed={40}
-              background="#09090b"
-              backdrop={true}
-              backdropColor="#09090b"
-              backdropOpacity={75}
-              buttonText=""
-              className="h-full w-full"
-            >
-              <div className="flex flex-col items-center gap-4 text-center">
-                <h1 className="m-0 font-semibold leading-none tracking-[-0.04em] text-4xl sm:text-6xl text-white">
-                  FAHRY RIZKY ALFATAN
-                </h1>
-                <p className="m-0 max-w-md text-sm sm:text-base text-zinc-300 leading-relaxed">
-                  Visual design, event management, content creation &amp; web development.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowIntro(false)}
-                  className="mt-2 inline-flex items-center justify-center rounded-full bg-white text-zinc-950 px-6 py-3 text-sm font-semibold cursor-pointer hover:opacity-90 transition"
-                >
-                  Enter Portfolio
-                </button>
-              </div>
-            </EdgeBlurMarqueeHero>
+  images={INTRO_IMAGES}
+  rows={3}
+  directions={["rtl", "ltr", "rtl"]}
+  speed={40}
+  draggable={true}
+  dragMode="row"
+  hoverPause={false}
+  background="#09090b"
+  backdrop={true}
+  backdropColor="#09090b"
+  backdropOpacity={75}
+  buttonText=""
+  className="h-full w-full"
+>
+  <div className="flex flex-col items-center gap-4 text-center">
+    <h1 className="m-0 font-semibold leading-none tracking-[-0.04em] text-4xl sm:text-6xl text-white">
+      FAHRY RIZKY ALFATAN
+    </h1>
+    <p className="m-0 max-w-md text-sm sm:text-base text-zinc-300 leading-relaxed">
+      Visual design, event management, content creation &amp; web development.
+    </p>
+    <button
+      type="button"
+      onClick={() => setShowIntro(false)}
+      className="mt-2 inline-flex items-center justify-center rounded-full bg-white text-zinc-950 px-6 py-3 text-sm font-semibold cursor-pointer hover:opacity-90 transition"
+    >
+      Enter Portfolio
+    </button>
+  </div>
+</EdgeBlurMarqueeHero>
           </motion.div>
         ) : (
           <motion.div
