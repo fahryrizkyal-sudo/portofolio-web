@@ -1017,20 +1017,27 @@ export default function App() {
   className="h-full w-full"
 >
   <div className="flex flex-col items-center gap-4 text-center">
-    <h1 className="m-0 font-semibold leading-none tracking-[-0.04em] text-4xl sm:text-6xl text-white">
-      FAHRY RIZKY ALFATAN
-    </h1>
-    <p className="m-0 max-w-md text-sm sm:text-base text-zinc-300 leading-relaxed">
-      Visual design, event management, content creation &amp; web development.
-    </p>
-    <button
-      type="button"
-      onClick={() => setShowIntro(false)}
-      className="mt-2 inline-flex items-center justify-center rounded-full bg-white text-zinc-950 px-6 py-3 text-sm font-semibold cursor-pointer hover:opacity-90 transition"
-    >
-      Enter Portfolio
-    </button>
-  </div>
+  <h1
+    style={{ fontFamily: "'Unbounded', sans-serif", fontWeight: 800 }}
+    className="m-0 leading-[1.05] tracking-[-0.03em] text-3xl sm:text-5xl md:text-6xl text-white uppercase"
+  >
+    FAHRY RIZKY ALFATAN
+  </h1>
+  <p
+    style={{ fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
+    className="m-0 max-w-md text-sm sm:text-base text-zinc-200 leading-relaxed"
+  >
+    Visual design, event management, content creation &amp; web development.
+  </p>
+  <button
+    type="button"
+    onClick={() => setShowIntro(false)}
+    style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
+    className="mt-2 inline-flex items-center justify-center rounded-full bg-white text-zinc-950 px-6 py-3 text-sm cursor-pointer hover:opacity-90 transition"
+  >
+    Enter Portfolio
+  </button>
+</div>
 </EdgeBlurMarqueeHero>
           </motion.div>
         ) : (
