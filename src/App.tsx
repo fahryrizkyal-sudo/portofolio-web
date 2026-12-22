@@ -464,11 +464,11 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
     gap: 16,
     padding: "10px 12px 10px 32px",
     borderRadius: 9999,
-    background: "linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.10) 100%)",
+    background: "linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.16) 100%)",
     backdropFilter: "blur(24px) saturate(180%)",
     WebkitBackdropFilter: "blur(24px) saturate(180%)",
-    border: "1px solid rgba(255, 255, 255, 0.28)",
-    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.12)",
+    border: "1px solid rgba(255, 255, 255, 0.35)",
+    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.18)",
     zIndex: 30,
     boxSizing: "border-box",
   };
@@ -480,18 +480,18 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
     left: pill.left,
     width: pill.width,
     borderRadius: 9999,
-    background: "linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.12) 100%)",
+    background: "linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.18) 100%)",
     backdropFilter: "blur(12px)",
     WebkitBackdropFilter: "blur(12px)",
-    border: "1px solid rgba(255, 255, 255, 0.45)",
-    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.65)",
+    border: "1px solid rgba(255, 255, 255, 0.55)",
+    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.75)",
     opacity: pill.ready ? 1 : 0,
     transition: "left .55s cubic-bezier(.34,1.4,.64,1), width .55s cubic-bezier(.34,1.4,.64,1), opacity .3s ease",
   };
 
   return (
     <nav style={liquidShell}>
-      <span className="nav-logo" style={{ fontSize: 14, letterSpacing: "0.15em", color: "#f4f4f5", fontWeight: 600 }}>
+      <span className="nav-logo" style={{ fontSize: 14, letterSpacing: "0.15em", color: "#111111", fontWeight: 700 }}>
         Fahry Rizky
       </span>
       <ul style={{ position: "relative", display: "flex", gap: 4, listStyle: "none", margin: 0, padding: 0 }}>
@@ -516,9 +516,8 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
                 fontSize: 14,
                 letterSpacing: "0.1em",
                 textDecoration: "none",
-                color: active === n ? "#ffffff" : "rgba(255, 255, 255, 0.68)",
-                fontWeight: active === n ? 600 : 400,
-                textShadow: active === n ? "0 1px 8px rgba(0, 0, 0, 0.25)" : "none",
+                color: active === n ? "#000000" : "rgba(0, 0, 0, 0.6)",
+                fontWeight: active === n ? 700 : 500,
                 transition: "color .25s ease",
               }}
             >
