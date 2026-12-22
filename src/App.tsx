@@ -9,11 +9,11 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
-  type PointerEvent as ReactPointerEvent
 } from "react";
 import { db } from "./firebase";
 import { collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "firebase/firestore";
 import EdgeBlurMarqueeHero, { type EdgeBlurMarqueeImage } from "./EdgeBlurMarqueeHero";
+import OrbitHero from "./components/OrbitHero";
 
 // ==========================================
 // 1. INTRO — EDGE BLUR MARQUEE HERO
@@ -30,15 +30,8 @@ const INTRO_IMAGES: EdgeBlurMarqueeImage[] = [
 // ==========================================
 // 2. BACKGROUND WEBGL & PORTFOLIO CONTENT
 // ==========================================
-const PHOTO_LANYARD = "/foto.jpg";
 const PHOTO_ABOUT = "/about-photo.jpeg";
 const NAV = ["Home", "About", "Portfolio", "Contact"];
-const TAGS = ["Typescript", "React.js", "Tailwind"];
-
-const N = 8;
-const CARD_W = 220;
-const CARD_H = 290;
-type Pt = { x: number; y: number; px: number; py: number };
 
 const VERT = `attribute vec2 a_position;
 void main() {
@@ -243,150 +236,6 @@ function ShaderBackground({ className }: { className?: string }) {
   }, []);
 
   return <canvas ref={canvasRef} className={className} style={{ display: "block", width: "100%", height: "100%" }} />;
-}
-
-function Lanyard() {
-  const box = useRef<HTMLDivElement>(null);
-  const strap = useRef<SVGPathElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-  const pts = useRef<Pt[]>([]);
-  const anchor = useRef({ x: 0, y: -20 });
-  const segLen = useRef(48);
-  const drag = useRef(false);
-  const off = useRef({ x: 0, y: 0 });
-  const mouse = useRef({ x: 0, y: 0 });
-  const [hasPhoto, setHasPhoto] = useState(true);
-
-  useEffect(() => {
-    const init = () => {
-      if (!box.current) return;
-      const r = box.current.getBoundingClientRect();
-      const w = r.width || window.innerWidth;
-      const h = r.height || window.innerHeight;
-      anchor.current = { x: w > 768 ? w * 0.75 : w * 0.5, y: -20 };
-      segLen.current = Math.min(62, Math.max(34, (h * 0.42) / (N - 1)));
-      pts.current = Array.from({ length: N }, (_, i) => ({
-        x: anchor.current.x,
-        y: anchor.current.y + i * segLen.current,
-        px: anchor.current.x,
-        py: anchor.current.y + i * segLen.current,
-      }));
-    };
-    init();
-    window.addEventListener("resize", init);
-
-    const move = (e: PointerEvent) => {
-      if (!box.current) return;
-      const r = box.current.getBoundingClientRect();
-      mouse.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-    };
-    const up = () => (drag.current = false);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-
-    let raf = 0;
-    const tick = () => {
-      if (pts.current.length === 0) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const P = pts.current;
-      const L = segLen.current;
-      const last = N - 1;
-      for (let i = 1; i < N; i++) {
-        const p = P[i];
-        if (drag.current && i === last) continue;
-        const vx = (p.x - p.px) * 0.985;
-        const vy = (p.y - p.py) * 0.985;
-        p.px = p.x;
-        p.py = p.y;
-        p.x += vx;
-        p.y += vy + (i === last ? 1.6 : 0.5);
-      }
-      P[0].x = anchor.current.x;
-      P[0].y = anchor.current.y;
-      if (drag.current) {
-        const t = P[last];
-        t.x = t.px = mouse.current.x - off.current.x;
-        t.y = t.py = mouse.current.y - off.current.y;
-      }
-      for (let k = 0; k < 16; k++) {
-        for (let i = 0; i < last; i++) {
-          const a = P[i],
-            b = P[i + 1];
-          const wa = i === 0 ? 0 : 1,
-            wb = drag.current && i + 1 === last ? 0 : 1;
-          const sum = wa + wb;
-          if (!sum) continue;
-          const dx = b.x - a.x,
-            dy = b.y - a.y,
-            d = Math.hypot(dx, dy) || 1;
-          const diff = (d - L) / d;
-          a.x += (dx * diff * wa) / sum;
-          a.y += (dy * diff * wa) / sum;
-          b.x -= (dx * diff * wb) / sum;
-          b.y -= (dy * diff * wb) / sum;
-        }
-      }
-      let d = `M ${P[0].x} ${P[0].y}`;
-      for (let i = 1; i < last; i++) {
-        const mx = (P[i].x + P[i + 1].x) / 2,
-          my = (P[i].y + P[i + 1].y) / 2;
-        d += ` Q ${P[i].x} ${P[i].y} ${mx} ${my}`;
-      }
-      d += ` L ${P[last].x} ${P[last].y}`;
-      if (strap.current) strap.current.setAttribute("d", d);
-      const a = P[last - 1],
-        b = P[last],
-        ang = Math.atan2(-(b.x - a.x), b.y - a.y);
-      if (card.current && !isNaN(b.x) && !isNaN(b.y)) {
-        card.current.style.transform = `translate(${b.x - CARD_W / 2}px, ${b.y}px) rotate(${ang}rad)`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", init);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-  }, []);
-
-  const onDown = (e: ReactPointerEvent) => {
-    if (!box.current) return;
-    const r = box.current.getBoundingClientRect();
-    const t = pts.current[N - 1];
-    mouse.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-    off.current = { x: mouse.current.x - t.x, y: mouse.current.y - t.y };
-    drag.current = true;
-  };
-
-  return (
-    <div ref={box} style={{ position: "absolute", inset: 0, zIndex: 10, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none" }}>
-      <svg className="absolute inset-0 h-full w-full overflow-visible pointer-events-none">
-        <path ref={strap} id="strap" fill="none" stroke="#111" strokeWidth={26} strokeLinecap="butt" />
-        <text fill="#fff" fontSize="10" fontWeight="800" letterSpacing="2" fontFamily="Unbounded, sans-serif">
-          <textPath href="#strap" startOffset="8">
-            3D CARD &nbsp;&nbsp; 3D CARD &nbsp;&nbsp; 3D CARD
-          </textPath>
-        </text>
-      </svg>
-      <div
-        ref={card}
-        onPointerDown={onDown}
-        className="pointer-events-auto absolute left-0 top-0 cursor-grab select-none active:cursor-grabbing"
-        style={{ width: CARD_W, height: CARD_H, transformOrigin: "50% 0", touchAction: "none" }}
-      >
-        <div className="absolute -top-5 left-1/2 h-8 w-5 -translate-x-1/2 rounded-md bg-neutral-900" />
-        <div style={{ height: "100%", width: "100%", borderRadius: 16, background: "#e6e6e6", padding: 12, boxShadow: "0 20px 60px rgba(0,0,0,0.6)", boxSizing: "border-box" }}>
-          <div style={{ height: "100%", width: "100%", overflow: "hidden", borderRadius: 12, background: "linear-gradient(135deg,#404040,#000)" }}>
-            {hasPhoto && <img src={PHOTO_LANYARD} alt="" draggable={false} onError={() => setHasPhoto(false)} className="h-full w-full object-cover" />}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function Reveal({ from = "left", delay = 0, style, children }: { from?: "left" | "right" | "up"; delay?: number; style?: CSSProperties; children: ReactNode }) {
@@ -727,27 +576,20 @@ function PortfolioContent() {
 
       <GlassNav active={active} onGo={go} />
 
-      <section id="home" style={{ position: "relative", minHeight: "100vh", width: "100%", overflow: "hidden", display: "flex", alignItems: "center" }}>
-        <Lanyard />
-        <div style={{ position: "relative", zIndex: 5, padding: "0 clamp(24px, 5vw, 64px)", maxWidth: "800px", marginTop: "80px", pointerEvents: "none" }}>
-          <div style={{ pointerEvents: "auto" }}>
-            <h1 style={{ fontFamily: "Unbounded, sans-serif", fontWeight: 800, fontSize: 85, lineHeight: 1, color: "#fff", margin: 0 }}>
-              <br />
-              <span style={{ background: "linear-gradient(90deg, #ffffff, #888)", WebkitBackgroundClip: "text", color: "transparent" }}>PORTOFOLIO</span>
-            </h1>
-            <p style={{ marginTop: 16, maxWidth: 500, lineHeight: 1.8, color: "#737373" }}>
-              A student at MAN 4 Jakarta with strong leadership qualities, creativity, and excellent communication skills. Experienced in visual design, event management, and content creation.
-            </p>
-            <div style={{ marginTop: 32, display: "flex", flexWrap: "wrap", gap: 12, fontSize: 14 }}>
-              {TAGS.map((t) => (
-                <span key={t} style={{ borderRadius: 9999, border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.05)", padding: "8px 20px", color: "#a3a3a3" }}>
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <OrbitHero
+        brand="Fahry Rizky"
+        titleLine1="PORTOFOLIO"
+        titleLine2="Creative & Builder."
+        subtitle={"A student at MAN 4 Jakarta with strong leadership qualities, creativity,\nand excellent communication skills. Experienced in visual design, event management, and content creation."}
+        primaryCta="View Portfolio"
+        secondaryCta="Contact Me"
+        photoSrc="/foto.jpg"
+        tileImages={{
+          m: "/project-1-new.png",
+          n: "/bijak-thumbnail.jpeg",
+          h: "/bisf-thumbnail.jpg",
+        }}
+      />
 
       <section id="about" style={section}>
         <div style={wrap}>
@@ -888,7 +730,7 @@ function PortfolioContent() {
       <AnimatePresence>
         {selectedProject && selectedProject.details && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)} style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(16px)", display: "grid", placeItems: "center", padding: 24 }}>
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 0 }} onClick={(e) => e.stopPropagation()} style={{ position: "relative", maxWidth: "480px", width: "100%", background: "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)", backdropFilter: "blur(40px)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 32, padding: "32px 28px", boxSizing: "border-box", boxShadow: "0 24px 40px rgba(0,0,0,0.5)" }}>
+            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} onClick={(e) => e.stopPropagation()} style={{ position: "relative", maxWidth: "480px", width: "100%", background: "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)", backdropFilter: "blur(40px)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 32, padding: "32px 28px", boxSizing: "border-box", boxShadow: "0 24px 40px rgba(0,0,0,0.5)" }}>
               <button onClick={() => setSelectedProject(null)} style={{ position: "absolute", top: 16, right: 16, background: "rgba(0,0,0,0.4)", color: "#fff", border: "1px solid rgba(255,255,255,0.25)", width: 36, height: 36, borderRadius: "50%", fontWeight: "bold", fontSize: 16, cursor: "pointer", display: "grid", placeItems: "center", zIndex: 10 }}>
                 ✕
               </button>
@@ -1002,43 +844,43 @@ export default function App() {
             className="fixed inset-0 z-[9999] bg-neutral-950"
           >
             <EdgeBlurMarqueeHero
-  images={INTRO_IMAGES}
-  rows={3}
-  directions={["rtl", "ltr", "rtl"]}
-  speed={40}
-  draggable={true}
-  dragMode="row"
-  hoverPause={false}
-  background="#09090b"
-  backdrop={true}
-  backdropColor="#09090b"
-  backdropOpacity={75}
-  buttonText=""
-  className="h-full w-full"
->
-  <div className="flex flex-col items-center gap-4 text-center">
-  <h1
-    style={{ fontFamily: "'Unbounded', sans-serif", fontWeight: 800 }}
-    className="m-0 leading-[1.05] tracking-[-0.03em] text-3xl sm:text-5xl md:text-6xl text-white uppercase"
-  >
-    FAHRY RIZKY ALFATAN
-  </h1>
-  <p
-    style={{ fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
-    className="m-0 max-w-md text-sm sm:text-base text-zinc-200 leading-relaxed"
-  >
-    Visual design, event management, content creation &amp; web development.
-  </p>
-  <button
-    type="button"
-    onClick={() => setShowIntro(false)}
-    style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
-    className="mt-2 inline-flex items-center justify-center rounded-full bg-white text-zinc-950 px-6 py-3 text-sm cursor-pointer hover:opacity-90 transition"
-  >
-    Enter Portfolio
-  </button>
-</div>
-</EdgeBlurMarqueeHero>
+              images={INTRO_IMAGES}
+              rows={3}
+              directions={["rtl", "ltr", "rtl"]}
+              speed={40}
+              draggable={true}
+              dragMode="row"
+              hoverPause={false}
+              background="#09090b"
+              backdrop={true}
+              backdropColor="#09090b"
+              backdropOpacity={75}
+              buttonText=""
+              className="h-full w-full"
+            >
+              <div className="flex flex-col items-center gap-4 text-center">
+                <h1
+                  style={{ fontFamily: "'Unbounded', sans-serif", fontWeight: 800 }}
+                  className="m-0 leading-[1.05] tracking-[-0.03em] text-3xl sm:text-5xl md:text-6xl text-white uppercase"
+                >
+                  FAHRY RIZKY ALFATAN
+                </h1>
+                <p
+                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
+                  className="m-0 max-w-md text-sm sm:text-base text-zinc-200 leading-relaxed"
+                >
+                  Visual design, event management, content creation &amp; web development.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowIntro(false)}
+                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
+                  className="mt-2 inline-flex items-center justify-center rounded-full bg-white text-zinc-950 px-6 py-3 text-sm cursor-pointer hover:opacity-90 transition"
+                >
+                  Enter Portfolio
+                </button>
+              </div>
+            </EdgeBlurMarqueeHero>
           </motion.div>
         ) : (
           <motion.div
