@@ -451,13 +451,51 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
     return () => window.removeEventListener("resize", measure);
   }, []);
 
+  const liquidShell: CSSProperties = {
+    position: "fixed",
+    left: "50%",
+    top: 24,
+    transform: "translateX(-50%)",
+    width: "calc(100% - 3rem)",
+    maxWidth: 1152,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 16,
+    padding: "10px 12px 10px 32px",
+    borderRadius: 9999,
+    background: "linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.10) 100%)",
+    backdropFilter: "blur(24px) saturate(180%)",
+    WebkitBackdropFilter: "blur(24px) saturate(180%)",
+    border: "1px solid rgba(255, 255, 255, 0.28)",
+    boxShadow: "0 12px 32px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.12)",
+    zIndex: 30,
+    boxSizing: "border-box",
+  };
+
+  const liquidThumb: CSSProperties = {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: pill.left,
+    width: pill.width,
+    borderRadius: 9999,
+    background: "linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.12) 100%)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    border: "1px solid rgba(255, 255, 255, 0.45)",
+    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.65)",
+    opacity: pill.ready ? 1 : 0,
+    transition: "left .55s cubic-bezier(.34,1.4,.64,1), width .55s cubic-bezier(.34,1.4,.64,1), opacity .3s ease",
+  };
+
   return (
-    <nav style={{ position: "fixed", left: "50%", top: 24, transform: "translateX(-50%)", width: "calc(100% - 3rem)", maxWidth: 1152, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "10px 12px 10px 32px", borderRadius: 9999, border: "1px solid rgba(255,255,255,0.1)", background: "rgba(10,10,15,0.6)", backdropFilter: "blur(12px)", zIndex: 30, boxSizing: "border-box" }}>
-      <span className="nav-logo" style={{ fontSize: 14, letterSpacing: "0.15em", color: "#d4d4d4" }}>
+    <nav style={liquidShell}>
+      <span className="nav-logo" style={{ fontSize: 14, letterSpacing: "0.15em", color: "#f4f4f5", fontWeight: 600 }}>
         Fahry Rizky
       </span>
       <ul style={{ position: "relative", display: "flex", gap: 4, listStyle: "none", margin: 0, padding: 0 }}>
-        <span aria-hidden style={{ ...glass, position: "absolute", top: 0, bottom: 0, left: pill.left, width: pill.width, borderRadius: 9999, opacity: pill.ready ? 1 : 0, transition: "left .55s cubic-bezier(.34,1.4,.64,1), width .55s cubic-bezier(.34,1.4,.64,1)" }} />
+        <span aria-hidden style={liquidThumb} />
         {NAV.map((n) => (
           <li key={n}>
             <a
@@ -470,7 +508,19 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
                 e.preventDefault();
                 onGo(n);
               }}
-              style={{ position: "relative", zIndex: 1, display: "block", padding: "10px 20px", fontSize: 14, letterSpacing: "0.1em", textDecoration: "none", color: active === n ? "#fff" : "#8a8a8a", transition: "color .3s" }}
+              style={{
+                position: "relative",
+                zIndex: 1,
+                display: "block",
+                padding: "10px 20px",
+                fontSize: 14,
+                letterSpacing: "0.1em",
+                textDecoration: "none",
+                color: active === n ? "#ffffff" : "rgba(255, 255, 255, 0.68)",
+                fontWeight: active === n ? 600 : 400,
+                textShadow: active === n ? "0 1px 8px rgba(0, 0, 0, 0.25)" : "none",
+                transition: "color .25s ease",
+              }}
             >
               {n}
             </a>
