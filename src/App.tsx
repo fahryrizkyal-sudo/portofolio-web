@@ -616,7 +616,40 @@ function PortfolioContent() {
         html { scroll-behavior: smooth; background: #02010A; overscroll-behavior-y: none; }
         body { margin: 0; background: #02010A; }
         input:focus, textarea:focus { border-color: rgba(255,255,255,0.35) !important; }
-        @media (max-width: 640px) { .nav-logo { display: none; } .nav-link { padding: 10px 12px !important; font-size: 12px !important; } }
+
+        /* iPad / Tablet */
+        @media (max-width: 1024px) {
+          .oh .sub {
+            width: 82%;
+            font-size: 18px;
+          }
+        }
+
+        /* HP / Layar kecil */
+        @media (max-width: 640px) {
+          .nav-logo {
+            display: none;
+          }
+          .nav-link {
+            padding: 8px 10px !important;
+            font-size: 12px !important;
+            letter-spacing: 0.04em !important;
+          }
+          .oh .h1 {
+            font-size: 56px;
+            top: 112px;
+          }
+          .oh .sub {
+            width: 90%;
+            top: 255px;
+            font-size: 15px;
+          }
+          .oh .btn {
+            top: 345px;
+            font-size: 13px;
+            padding: 0 16px;
+          }
+        }
       `}</style>
 
       <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", zIndex: -10, pointerEvents: "none" }}>
