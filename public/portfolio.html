@@ -97,7 +97,7 @@ a{color:inherit;text-decoration:none}
 #pill{position:fixed;z-index:22;pointer-events:none;background:var(--pill);color:var(--pill-ink);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--u)));letter-spacing:.14em;padding:calc(7 * var(--u)) calc(13 * var(--u));border-radius:99px;transform:translate(-50%,-50%);opacity:0;transition:opacity .12s ease;white-space:nowrap}
 #pill.show{opacity:1}
 
-/* Project Detail Page */
+/* Detail Page */
 #page{position:fixed;inset:0;z-index:15;background:var(--page);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 #page.open{opacity:1;visibility:visible}
 .page-grid{padding:calc(104 * var(--w)) calc(48 * var(--w)) 0;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:calc(56 * var(--w));align-items:start}
@@ -188,7 +188,7 @@ a{color:inherit;text-decoration:none}
   </div>
   <div class="hint" id="hint">
     <span class="mask"><span class="anim-rise" style="animation-delay:250ms">Scroll or drag to walk round</span></span>
-    <span class="mask"><span class="anim-rise" style="animation-delay:310ms">Click a project to look closer</span></span>
+    <span class="mask"><span class="anim-rise" style="animation-delay:310ms">Click an item to look closer</span></span>
   </div>
   <div class="toggle">
     <button id="togGallery" class="active">GALLERY</button>
@@ -203,7 +203,7 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 
-<div id="pill">OPEN PROJECT</div>
+<div id="pill">OPEN DETAIL</div>
 
 <section id="page">
   <div class="page-grid">
@@ -217,13 +217,13 @@ a{color:inherit;text-decoration:none}
       <div class="p-links" id="pLinks"></div>
       <div class="p-actions">
         <button class="btn-solid" id="btnBackGallery">← BACK TO GALLERY</button>
-        <button class="btn-outline" id="btnAllList">VIEW ALL PROJECTS</button>
+        <button class="btn-outline" id="btnAllList">VIEW ALL ITEMS</button>
       </div>
     </div>
   </div>
   <div class="coll-band">
     <div class="coll-inner">
-      <h3 class="coll-title">MORE PROJECTS</h3>
+      <h3 class="coll-title">MORE IN COLLECTION</h3>
       <div class="coll-row" id="collRow"></div>
     </div>
   </div>
@@ -232,7 +232,7 @@ a{color:inherit;text-decoration:none}
 <section id="list">
   <div style="max-width:1280px;margin:0 auto">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px">
-      <h2 style="margin:0">PORTOFOLIO HALL — ALL PROJECTS</h2>
+      <h2 style="margin:0">PORTOFOLIO HALL — ALL ITEMS</h2>
       <button class="btn-outline" id="listBackBtn">← GALLERY VIEW</button>
     </div>
     <div class="list-grid" id="listGrid"></div>
@@ -242,10 +242,11 @@ a{color:inherit;text-decoration:none}
 <script type="module">
 import * as THREE from "three";
 
-const PROJECTS = [
+const ITEMS = [
+  /* 9 Projects */
   {
     title: "NEUPMI - Gummy for Insomnia",
-    tag: "2025 · Gold Medal I2ASPO",
+    tag: "Project · Gold Medal I2ASPO 2025",
     image: "/project-1-new.png",
     desc: "Gold Medalist (Functional Food Category) di I2ASPO 2025 UGM. Inovasi produk gummy ekstrak daun putri malu (Mimosa pudica L.) sebagai solusi intervensi insomnia.",
     links: [
@@ -256,7 +257,7 @@ const PROJECTS = [
   },
   {
     title: "Bijak Uangku Application",
-    tag: "2025 · App Design",
+    tag: "Project · App Design",
     image: "/bijak-thumbnail.jpeg",
     desc: "Bijak Uangku is a financial education application designed to help users understand and practice wise money management in their daily lives, encouraging more organized, mindful, and responsible financial habits.",
     links: [
@@ -266,7 +267,7 @@ const PROJECTS = [
   },
   {
     title: "Mindrill Application",
-    tag: "2025 · App Design",
+    tag: "Project · App Design",
     image: "/image_f23f02.jpeg",
     desc: "Mindrill is an interactive task management application designed to help users organize their schedules, manage daily activities, and develop better time management skills.",
     links: [
@@ -276,7 +277,7 @@ const PROJECTS = [
   },
   {
     title: "Bali International Science Fair",
-    tag: "2025 · International Fair",
+    tag: "Project · International Fair",
     image: "/bisf-thumbnail.jpg",
     desc: "The Bali International Science Fair (BISF), organized by Yayasan Prestasi Belia Indonesia (YPBI), is an international competition that provides a platform for students to showcase their scientific knowledge, creativity, and innovations.",
     links: [
@@ -286,14 +287,14 @@ const PROJECTS = [
   },
   {
     title: "AGUSTUSANS 2025",
-    tag: "2025 · Event Poster",
+    tag: "Project · Event Poster",
     image: "/agustusans 2025.jpg",
     desc: "An inspiring independence day event poster celebrating national unity and diverse Indonesian cultural heritage at MAN 4 Jakarta, themed 'United in Independence, Colorful in Culture'.",
     links: []
   },
   {
     title: "Farewell Video Organisasi Santri",
-    tag: "2025 · Video Production",
+    tag: "Project · Video Production",
     image: "/WhatsApp Image 2026-11-04 at 22.09.59.jpeg",
     desc: "A special farewell video project capturing memories, milestones, and heartfelt moments of the santri organization at MAN 4 Jakarta.",
     links: [
@@ -302,24 +303,96 @@ const PROJECTS = [
   },
   {
     title: "Smart Farm For Smart City (IoT)",
-    tag: "2025 · Silver Medal WSEEC",
+    tag: "Project · Silver Medal WSEEC 2025",
     image: "/project-2.jpg",
     desc: "Silver Medalist (Technology Category) di WSEEC 2025 Universitas Pancasila. Sistem pertanian cerdas berbasis IoT untuk mendukung lingkungan perkotaan.",
     links: []
   },
   {
     title: "Inorganic Waste to Electrical Energy",
-    tag: "2024 · Silver Medal I2ASPO",
+    tag: "Project · Silver Medal I2ASPO 2024",
     image: "/project-3.jpg",
     desc: "Silver Medalist (Energy Category) di I2ASPO 2024 ITS. Sistem terintegrasi pengubah sampah anorganik menjadi energi listrik.",
     links: []
   },
   {
     title: "Financial Literacy & Teen Extravagance",
-    tag: "2025 · Silver Medal BISF",
+    tag: "Project · Silver Medal BISF 2025",
     image: "/project-4.jpg",
     desc: "Silver Medalist (Social Science Category) di BISF 2025 Universitas Warmadewa. Riset pengaruh defisit literasi keuangan terhadap perilaku konsumtif remaja.",
     links: []
+  },
+
+  /* 10 Certificates */
+  {
+    title: "Gold Medal I2ASPO 2025",
+    tag: "Certificate · Achievement",
+    image: "/cert-1.jpg",
+    desc: "Sertifikat penghargaan Gold Medal I2ASPO 2025 atas inovasi proyek penelitian.",
+    links: [{ url: "/cert-1.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Juara 2 Creative Innovation SRC 2024",
+    tag: "Certificate · Achievement",
+    image: "/cert-2.jpg",
+    desc: "Sertifikat penghargaan Juara 2 Creative Innovation pada SRC 2024.",
+    links: [{ url: "/cert-2.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Gold Award KRON ASEAN Robotic 2025",
+    tag: "Certificate · Achievement",
+    image: "/cert-3.jpg",
+    desc: "Sertifikat penghargaan Gold Award pada KRON ASEAN Robotic 2025.",
+    links: [{ url: "/cert-3.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Silver Award KRON ASEAN Robotic 2024",
+    tag: "Certificate · Achievement",
+    image: "/cert-4.jpg",
+    desc: "Sertifikat penghargaan Silver Award pada KRON ASEAN Robotic 2024.",
+    links: [{ url: "/cert-4.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Juara 2 Innovation Robot SRC Nasional 2024",
+    tag: "Certificate · Achievement",
+    image: "/cert-5.jpg",
+    desc: "Sertifikat penghargaan Juara 2 Innovation Robot pada SRC Nasional 2024.",
+    links: [{ url: "/cert-5.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Silver Medal IYRC 2023",
+    tag: "Certificate · Achievement",
+    image: "/cert-6.jpg",
+    desc: "Sertifikat penghargaan Silver Medal pada International Youth Robot Competition (IYRC) 2023.",
+    links: [{ url: "/cert-6.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Bronze Award IYRC 2025",
+    tag: "Certificate · Achievement",
+    image: "/cert-7.jpg",
+    desc: "Sertifikat penghargaan Bronze Award pada International Youth Robot Competition (IYRC) 2025.",
+    links: [{ url: "/cert-7.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Silver Medal WSEEC 2025",
+    tag: "Certificate · Achievement",
+    image: "/cert-8.jpg",
+    desc: "Sertifikat penghargaan Silver Medal pada World Science, Environment and Engineering Competition (WSEEC) 2025.",
+    links: [{ url: "/cert-8.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Silver Medal BISF 2025",
+    tag: "Certificate · Achievement",
+    image: "/cert-9.jpg",
+    desc: "Sertifikat penghargaan Silver Medal pada Bali International Science Fair (BISF) 2025.",
+    links: [{ url: "/cert-9.jpg", label: "Buka Gambar Penuh" }]
+  },
+  {
+    title: "Silver Medal I2ASPO 2024",
+    tag: "Certificate · Achievement",
+    image: "/cert-10.jpg",
+    desc: "Sertifikat penghargaan Silver Medal pada I2ASPO 2024.",
+    links: [{ url: "/cert-10.jpg", label: "Buka Gambar Penuh" }]
   }
 ];
 
@@ -449,7 +522,7 @@ function makeLabelTex(p){
   return t;
 }
 
-function makeProjectTexture(imgPath){
+function makeItemTexture(imgPath){
   const cv = document.createElement("canvas");
   cv.width = 600; cv.height = 780;
   const ctx = cv.getContext("2d");
@@ -480,8 +553,8 @@ function makeProjectTexture(imgPath){
 }
 
 function buildGallery(){
-  const labelTextures = PROJECTS.map(makeLabelTex);
-  const artTextures = PROJECTS.map((p) => makeProjectTexture(p.image));
+  const labelTextures = ITEMS.map(makeLabelTex);
+  const artTextures = ITEMS.map((p) => makeItemTexture(p.image));
 
   const addPrint = (index, angle, isOuter) => {
     const grp = new THREE.Group();
@@ -528,8 +601,8 @@ function buildGallery(){
     scene.add(grp);
   };
 
-  for (let s = 0; s < 36; s++) addPrint(s % PROJECTS.length, s * Math.PI * 2 / 36, true);
-  for (let k = 0; k < 24; k++) addPrint((k + 4) % PROJECTS.length, (k + 0.5) * Math.PI * 2 / 24, false);
+  for (let s = 0; s < 36; s++) addPrint(s % ITEMS.length, s * Math.PI * 2 / 36, true);
+  for (let k = 0; k < 24; k++) addPrint((k + 4) % ITEMS.length, (k + 0.5) * Math.PI * 2 / 24, false);
 }
 
 /* Camera & Interaction */
@@ -559,8 +632,8 @@ function applyCamera(){
 function setHint(isFocus){
   const h = document.getElementById("hint");
   h.innerHTML = isFocus
-    ? `<span class="mask"><span>Click the project to open it</span></span><span class="mask"><span>Esc or click away to step back</span></span>`
-    : `<span class="mask"><span>Scroll or drag to walk round</span></span><span class="mask"><span>Click a project to look closer</span></span>`;
+    ? `<span class="mask"><span>Click the item to open it</span></span><span class="mask"><span>Esc or click away to step back</span></span>`
+    : `<span class="mask"><span>Scroll or drag to walk round</span></span><span class="mask"><span>Click an item to look closer</span></span>`;
 }
 
 function startGlide(toPose, dur = 0.95){
@@ -624,7 +697,7 @@ window.addEventListener("pointerup", (e) => {
     if (hit){
       const obj = hit.object;
       if (focused === obj){
-        openProject(obj.userData.index);
+        openItem(obj.userData.index);
       } else {
         focused = obj;
         let a = obj.userData.angle;
@@ -665,13 +738,13 @@ function renderSearch(q){
     searchResults.classList.remove("open");
     return;
   }
-  const matches = PROJECTS
+  const matches = ITEMS
     .map((p, index) => ({ p, index }))
     .filter(({ p }) => p.title.toLowerCase().includes(term) || p.tag.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term));
 
   searchResults.innerHTML = "";
   if (!matches.length) {
-    searchResults.innerHTML = `<div class="search-empty">No project found</div>`;
+    searchResults.innerHTML = `<div class="search-empty">No project or certificate found</div>`;
   } else {
     matches.forEach(({ p, index }) => {
       const btn = document.createElement("button");
@@ -680,7 +753,7 @@ function renderSearch(q){
       btn.onclick = () => {
         searchResults.classList.remove("open");
         searchInput.value = "";
-        openProject(index);
+        openItem(index);
       };
       searchResults.appendChild(btn);
     });
@@ -712,23 +785,23 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" || e.key === "ArrowUp") snapStep(-1);
 });
 
-/* UI: Project Detail & List */
+/* UI: Detail & List */
 const nav = document.getElementById("nav");
 const gui = document.getElementById("gui");
 const page = document.getElementById("page");
 const list = document.getElementById("list");
 
 function makeCard(idx){
-  const p = PROJECTS[idx];
+  const p = ITEMS[idx];
   const d = document.createElement("button");
   d.className = "card";
   d.innerHTML = `<img class="card-art" src="${p.image}" alt="${p.title}" /><div class="card-title">${p.title}</div><div class="card-artist">${p.tag}</div>`;
-  d.onclick = () => openProject(idx);
+  d.onclick = () => openItem(idx);
   return d;
 }
 
-function openProject(i){
-  const p = PROJECTS[i];
+function openItem(i){
+  const p = ITEMS[i];
   document.getElementById("pageArt").src = p.image;
   document.getElementById("pMeta").textContent = p.tag;
   document.getElementById("pTitle").textContent = p.title;
@@ -749,7 +822,7 @@ function openProject(i){
   const cr = document.getElementById("collRow");
   cr.innerHTML = "";
   for (let k = 1; k <= 4; k++) {
-    cr.appendChild(makeCard((i + k) % PROJECTS.length));
+    cr.appendChild(makeCard((i + k) % ITEMS.length));
   }
 
   list.classList.remove("open");
@@ -768,7 +841,7 @@ function openList(){
   document.getElementById("togGallery").classList.remove("active");
   document.getElementById("togList").classList.add("active");
   const lg = document.getElementById("listGrid");
-  if (!lg.children.length) PROJECTS.forEach((_, i) => lg.appendChild(makeCard(i)));
+  if (!lg.children.length) ITEMS.forEach((_, i) => lg.appendChild(makeCard(i)));
 }
 
 function backToGallery(){
