@@ -1,8 +1,5 @@
 import VideoBackground from "./VideoBackground";
-import {
-  motion,
-  AnimatePresence,
-} from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   useEffect,
   useLayoutEffect,
@@ -29,215 +26,11 @@ const INTRO_IMAGES: EdgeBlurMarqueeImage[] = [
 ];
 
 // ==========================================
-// 2. BACKGROUND WEBGL & PORTFOLIO CONTENT
+// 2. PORTFOLIO CONTENT
 // ==========================================
 const PHOTO_ABOUT = "/about-photo.jpeg";
 const NAV = ["Home", "About", "Portfolio", "Contact"];
-
-const VERT = `attribute vec2 a_position;
-void main() {
-  gl_Position = vec4(a_position, 0.0, 1.0);
-}`;
-
-const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-
-uniform vec3 u_colors[8];
-uniform vec4 u_scene;     
-uniform vec4 u_shape;     
-uniform vec4 u_surface;   
-uniform vec4 u_finish;    
-uniform vec4 u_transform; 
-uniform vec4 u_space;     
-uniform vec4 u_cursor;
-
-#define u_resolution u_scene.xy
-#define u_time u_scene.z
-#define u_colorCount u_scene.w
-#define u_scale u_shape.x
-#define u_intensity u_shape.y
-#define u_paramA u_shape.z
-#define u_warp u_shape.w
-#define u_detail u_surface.x
-#define u_contrast u_surface.y
-#define u_brightness u_surface.z
-#define u_saturation u_surface.w
-#define u_hue u_finish.x
-#define u_vignette u_finish.y
-#define u_blur u_finish.z
-#define u_grain u_finish.w
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-#define u_seed u_transform.x
-#else
-#define u_seed mod(u_transform.x, 31.0)
-#endif
-#define u_rotate u_transform.y
-#define u_drift u_transform.z
-#define u_oklab u_transform.w
-#define u_offset u_space.xy
-#define u_mouse u_space.zw
-#define u_cursorPresence u_cursor.x
-#define u_cursorEffect u_cursor.y
-#define u_cursorStrength u_cursor.z
-#define u_cursorRadius u_cursor.w
-
-float hash21(vec2 p) {
-#ifndef GL_FRAGMENT_PRECISION_HIGH
-  p = mod(p, 31.0);
-#endif
-  p = fract(p * vec2(234.34, 435.345));
-  p += dot(p, p + 34.23);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
-    u.y);
-}
-
-vec3 shade(vec2 uv, vec2 p, float t) {
-  vec2 q = p * 1.6;
-  float amp = 0.25 + u_intensity * 0.85;
-  for (float i = 1.0; i < 5.0; i += 1.0) {
-    q.x += amp / i * cos(i * 2.4 * q.y + t * 0.8 + u_seed);
-    q.y += amp / i * cos(i * 1.7 * q.x + t * 0.6);
-  }
-  
-  float n = max(u_colorCount - 1.0, 1.0);
-  float x = 0.5 + 0.5 * sin(q.x + q.y);
-  float f = clamp(x, 0.0, 1.0) * n;
-  vec3 col = u_colors[0];
-  for (int i = 0; i < 7; i++) {
-    if (float(i) < n) col = mix(col, u_colors[i + 1], smoothstep(0.0, 1.0, clamp(f - float(i), 0.0, 1.0)));
-  }
-  return col;
-}
-void main() {
-  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
-  vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
-  vec3 col = shade(uv, p, u_time);
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}`;
-
-const UNIFORMS = {
-  colors: [
-    [0.007, 0.003, 0.039],
-    [0.015, 0.019, 0.18],
-    [0.239, 0.172, 0.552],
-    [0.568, 0.419, 0.749],
-    [0.568, 0.419, 0.749],
-    [0.568, 0.419, 0.749],
-    [0.568, 0.419, 0.749],
-    [0.568, 0.419, 0.749],
-  ] as [number, number, number][],
-  colorCount: 4, scale: 1.26, intensity: 0.28, paramA: 0.5, warp: 0.0, detail: 2.4, contrast: 1.113, brightness: 0.0, saturation: 1.0, hue: 0.0, vignette: 0.0, blur: 0.0, grain: 0.049, seed: 1581.0, rotate: 0.0, offsetX: 0.0, offsetY: 0.0, drift: 0.0, cursorEnabled: false, cursorEffect: 2.0, cursorStrength: 0.65, cursorRadius: 0.46, oklab: 0.0, timeScale: 0.765,
-};
-
-const pendingContextReleases = new WeakMap<HTMLCanvasElement, number>();
-
-function ShaderBackground({ className }: { className?: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const pendingRelease = pendingContextReleases.get(canvas);
-    if (pendingRelease !== undefined) window.clearTimeout(pendingRelease);
-    pendingContextReleases.delete(canvas);
-    const gl = canvas.getContext("webgl", { antialias: false });
-    if (!gl) return;
-
-    const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
-    };
-    const program = gl.createProgram()!;
-    const vs = compile(gl.VERTEX_SHADER, VERT);
-    const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    gl.useProgram(program);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(program, "a_position");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    const uni = {
-      colors: gl.getUniformLocation(program, "u_colors"),
-      scene: gl.getUniformLocation(program, "u_scene"),
-      shape: gl.getUniformLocation(program, "u_shape"),
-      surface: gl.getUniformLocation(program, "u_surface"),
-      finish: gl.getUniformLocation(program, "u_finish"),
-      transform: gl.getUniformLocation(program, "u_transform"),
-      space: gl.getUniformLocation(program, "u_space"),
-      cursor: gl.getUniformLocation(program, "u_cursor"),
-    };
-    gl.uniform3fv(uni.colors, new Float32Array(UNIFORMS.colors.flat()));
-    gl.uniform4f(uni.shape, UNIFORMS.scale, UNIFORMS.intensity, UNIFORMS.paramA, UNIFORMS.warp);
-    gl.uniform4f(uni.surface, UNIFORMS.detail, UNIFORMS.contrast, UNIFORMS.brightness, UNIFORMS.saturation);
-    gl.uniform4f(uni.finish, UNIFORMS.hue, UNIFORMS.vignette, UNIFORMS.blur, UNIFORMS.grain);
-    gl.uniform4f(uni.transform, UNIFORMS.seed, UNIFORMS.rotate, UNIFORMS.drift, UNIFORMS.oklab);
-    gl.uniform4f(uni.cursor, 0, UNIFORMS.cursorEffect, UNIFORMS.cursorStrength, UNIFORMS.cursorRadius);
-
-    let bounds = { width: window.innerWidth, height: window.innerHeight };
-    let raf = 0;
-    const visible = document.visibilityState === "visible";
-    const start = performance.now();
-
-    const resize = () => {
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.round(bounds.width * dpr));
-      const h = Math.max(1, Math.round(bounds.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-        gl.viewport(0, 0, w, h);
-      }
-    };
-
-    const render = (now: number) => {
-      if (!visible || !gl) return;
-      resize();
-      gl.uniform4f(uni.scene, canvas.width, canvas.height, ((now - start) / 1000) * UNIFORMS.timeScale, UNIFORMS.colorCount);
-      gl.uniform4f(uni.space, 0, 0, 0, 0);
-      gl.uniform4f(uni.cursor, 0, UNIFORMS.cursorEffect, UNIFORMS.cursorStrength, UNIFORMS.cursorRadius);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      raf = requestAnimationFrame(render);
-    };
-    raf = requestAnimationFrame(render);
-
-    const updateLayout = () => {
-      if (Math.abs(window.innerWidth - bounds.width) > 10) {
-        bounds = { width: window.innerWidth, height: window.innerHeight };
-      }
-    };
-    window.addEventListener("resize", updateLayout);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", updateLayout);
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(program);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className={className} style={{ display: "block", width: "100%", height: "100%" }} />;
-}
+const CV_FILE = "/cv-fahry.pdf";
 
 function Reveal({ from = "left", delay = 0, style, children }: { from?: "left" | "right" | "up"; delay?: number; style?: CSSProperties; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -259,130 +52,6 @@ function Reveal({ from = "left", delay = 0, style, children }: { from?: "left" |
     </div>
   );
 }
-
-const CV_FILE = "/cv-fahry.pdf";
-
-// ==========================================
-// DATA PROJECTS, CERTS & TECH
-// ==========================================
-type ProjectLink = {
-  url: string;
-  label: string;
-  icon: "file" | "arrow";
-};
-
-type ProjectDetails = {
-  photo?: string;
-  links?: ProjectLink[];
-};
-
-type ProjectData = {
-  title: string;
-  desc: string;
-  image: string;
-  details?: ProjectDetails;
-};
-
-const PROJECTS: ProjectData[] = [
-  {
-    title: "NEUPMI - Gummy for Insomnia",
-    desc: "Gold Medalist (Functional Food Category) di I2ASPO 2025 UGM. Inovasi produk gummy ekstrak daun putri malu (Mimosa pudica L.) sebagai solusi intervensi insomnia.",
-    image: "/project-1-new.png",
-    details: {
-      photo: "/neupmi-team.jpg",
-      links: [
-        { url: "/image_4230f7.jpeg", label: "Lihat Poster (JPEG)", icon: "file" },
-        { url: "/Paper I2ASPO NEUPMI-2.docx.pdf", label: "Baca Paper (PDF)", icon: "file" },
-        { url: "https://drive.google.com/drive/folders/1SGcuhhhNZOEW9gwcaW7VtPQ4baNgumrF?usp=drive_link", label: "Dokumentasi Drive", icon: "arrow" },
-      ],
-    },
-  },
-  {
-    title: "Bijak Uangku application",
-    desc: "Bijak Uangku is a financial education application designed to help users understand and practice wise money management in their daily lives, encouraging more organized, mindful, and responsible financial habits.",
-    image: "/bijak-thumbnail.jpeg",
-    details: {
-      photo: "/foto-bijak.jpg",
-      links: [
-        { url: "/Dokumentasi Aplikasi Bijak Uangku (1).pdf", label: "Dokumentasi Tampilan (PDF)", icon: "file" },
-        { url: "https://drive.google.com/drive/folders/1YeE79aud22nTaJ6P2JRQnCLdJy8tIPcS?usp=sharing", label: "File Aplikasi (Drive)", icon: "arrow" },
-      ],
-    },
-  },
-  {
-    title: "Mindrill application",
-    desc: "Mindrill is an interactive task management application designed to help users organize their schedules, manage daily activities, and develop better time management skills, encouraging productive habits, discipline, and responsible digital behavior.",
-    image: "/image_f23f02.jpeg",
-    details: {
-      photo: "/image_f23f02.jpeg",
-      links: [
-        { url: "/Dokuemntasi Aplikasi Mindrill.pdf", label: "Dokumentasi Tampilan (PDF)", icon: "file" },
-        { url: "https://drive.google.com/drive/folders/1SagDTImuZ1Qrk-LcRXsbUISyM0PG7GqT?usp=sharing", label: "Download Aplikasi (Drive)", icon: "arrow" },
-      ],
-    },
-  },
-  {
-    title: "Bali International Science Fair",
-    desc: "The Bali International Science Fair (BISF), organized by Yayasan Prestasi Belia Indonesia (YPBI), is an international competition that provides a platform for students to showcase their scientific knowledge, creativity, and innovations while developing their potential and competitive spirit.",
-    image: "/bisf-thumbnail.jpg",
-    details: {
-      photo: "/foto-bisf.jpeg",
-      links: [
-        { url: "/POSTER BISF.jpg", label: "Lihat Poster (JPG)", icon: "file" },
-        { url: "/Paper BISF (FINAL).pdf", label: "Baca Paper (PDF)", icon: "file" },
-      ],
-    },
-  },
-  {
-    title: "AGUSTUSANS 2025",
-    desc: "An inspiring independence day event poster celebrating national unity and diverse Indonesian cultural heritage at MAN 4 Jakarta, themed 'United in Independence, Colorful in Culture'.",
-    image: "/agustusans 2025.jpg",
-  },
-  {
-    title: "Farewell Video Of Organisasi Santri Asrama MAN 4 Jakarta",
-    desc: "A special farewell video project capturing memories, milestones, and heartfelt moments of the santri organization at MAN 4 Jakarta.",
-    image: "/WhatsApp Image 2026-11-04 at 22.09.59.jpeg",
-    details: {
-      photo: "/WhatsApp Image 2026-11-04 at 22.09.59.jpeg",
-      links: [
-        { url: "https://drive.google.com/file/d/1rDrfNIs6a3PiuQFnV0HTSGqzj1YtJA0L/view?usp=drive_link", label: "Tonton Farewell Video (Drive)", icon: "arrow" },
-      ],
-    },
-  },
-  { title: "Smart Farm For Smart City (IoT)", desc: "Silver Medalist (Technology Category) di WSEEC 2025 Universitas Pancasila. Sistem pertanian cerdas berbasis IoT untuk mendukung lingkungan perkotaan.", image: "/project-2.jpg" },
-  { title: "Inorganic Waste to Electrical Energy", desc: "Silver Medalist (Energy Category) di I2ASPO 2024 ITS. Sistem terintegrasi pengubah sampah anorganik menjadi energi listrik.", image: "/project-3.jpg" },
-  { title: "Financial Literacy & Teen Extravagance", desc: "Silver Medalist (Social Science Category) di BISF 2025 Universitas Warmadewa. Riset pengaruh defisit literasi keuangan terhadap perilaku konsumtif remaja.", image: "/project-4.jpg" },
-];
-
-const CERTS = [
-  { title: "Gold Medal I2ASPO 2025", image: "/cert-1.jpg" },
-  { title: "Juara 2 Creative Innovation SRC 2024", image: "/cert-2.jpg" },
-  { title: "Gold Award KRON ASEAN Robotic 2025", image: "/cert-3.jpg" },
-  { title: "Silver Award KRON ASEAN Robotic 2024", image: "/cert-4.jpg" },
-  { title: "Juara 2 Innovation Robot SRC Nasional 2024", image: "/cert-5.jpg" },
-  { title: "Silver Medal IYRC 2023", image: "/cert-6.jpg" },
-  { title: "Bronze Award IYRC 2025", image: "/cert-7.jpg" },
-  { title: "Silver Medal WSEEC 2025", image: "/cert-8.jpg" },
-  { title: "Silver Medal BISF 2025", image: "/cert-9.jpg" },
-  { title: "Silver Medal I2ASPO 2024", image: "/cert-10.jpg" },
-];
-
-const TECH_STACK = [
-  { name: "React.js", desc: "Frontend Library", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
-  { name: "TypeScript", desc: "Typed JavaScript", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" },
-  { name: "Tailwind CSS", desc: "Utility-first CSS", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" },
-  { name: "JavaScript", desc: "Programming Language", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" },
-  { name: "HTML5", desc: "Markup Language", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" },
-  { name: "CSS3", desc: "Style Sheet Language", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" },
-  { name: "PHP", desc: "Back-end Language", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg" },
-  { name: "Laravel", desc: "PHP Framework", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg" },
-  { name: "Next.js", desc: "React Framework", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg" },
-  { name: "MySQL", desc: "Database", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" },
-  { name: "Canva", desc: "Graphic Design", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg" },
-  { name: "CapCut", desc: "Video Editing", icon: "/capcut.png" },
-  { name: "Alight Motion", desc: "Motion Graphics", icon: "/alightmotion.png" },
-  { name: "Photoshop", desc: "Photo Editing", icon: "/photoshop.png" },
-];
 
 const ICONS: Record<string, ReactNode> = {
   file: (
@@ -407,36 +76,16 @@ function Icon({ n, size = 20 }: { n: string; size?: number }) {
   );
 }
 
-function Img({ src, onClick }: { src: string; onClick?: () => void }) {
-  const [bad, setBad] = useState(false);
-  const base: CSSProperties = { width: "100%", aspectRatio: "16 / 9", borderRadius: 20, background: "rgba(255,255,255,0.03)" };
-  return bad ? <div style={base} /> : <img src={src} alt="" onClick={onClick} onError={() => setBad(true)} style={{ ...base, objectFit: "cover", display: "block", cursor: onClick ? "pointer" : "default" }} />;
-}
-
-function TechIcon({ src, name }: { src: string; name: string }) {
-  const [error, setError] = useState(false);
-  if (error || !src) {
-    return (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: "bold", color: "rgba(255,255,255,0.4)", fontFamily: "Unbounded, sans-serif" }}>
-        {name.charAt(0)}
-      </div>
-    );
-  }
-  return <img src={src} alt={name} onError={() => setError(true)} style={{ width: "100%", height: "100%", objectFit: "contain" }} />;
-}
-
 const wrap: CSSProperties = { maxWidth: 1152, margin: "0 auto", padding: "0 24px", position: "relative", zIndex: 1 };
 const section: CSSProperties = { position: "relative", minHeight: "100vh", padding: "140px 0 80px" };
 const thickGlassCard: CSSProperties = { borderRadius: 24, background: "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%)", backdropFilter: "blur(20px)", border: "1px solid rgba(255,255,255,0.22)", boxShadow: "0 15px 30px rgba(0,0,0,0.3)", boxSizing: "border-box" };
 const h2: CSSProperties = { fontFamily: "Syne, sans-serif", fontWeight: 600, fontSize: "clamp(36px, 6vw, 72px)", color: "#fff", margin: 0, textAlign: "center" };
-const sub: CSSProperties = { fontFamily: "Syne, sans-serif", color: "#8a8a8a", fontSize: "clamp(15px, 2vw, 20px)", textAlign: "center", marginTop: 16 };
 const field: CSSProperties = { width: "100%", boxSizing: "border-box", background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 20, padding: "18px 20px", color: "#fff", fontFamily: "Syne, sans-serif", fontSize: 16, outline: "none" };
 const btnLight: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 10, background: "#fff", color: "#111", border: "none", borderRadius: 16, padding: "16px 28px", fontFamily: "Syne, sans-serif", fontWeight: 600, fontSize: 16, cursor: "pointer", textDecoration: "none" };
 const btnLine: CSSProperties = { ...btnLight, background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.7)" };
 const btnGhost: CSSProperties = { display: "flex", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", background: "rgba(255,255,255,0.08)", color: "#fff", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 20, padding: "18px", fontFamily: "Syne, sans-serif", fontSize: 17, cursor: "pointer", boxSizing: "border-box" };
-const glass: CSSProperties = { background: "linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08))", backdropFilter: "blur(14px)", border: "1px solid rgba(255,255,255,0.28)" };
 
-function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void }) {
+function GlassNav({ active, onGo, onOpenPortfolio }: { active: string; onGo: (n: string) => void; onOpenPortfolio: () => void }) {
   const links = useRef<Record<string, HTMLAnchorElement | null>>({});
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -504,10 +153,14 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
                 links.current[n] = el;
               }}
               className="nav-link"
-              href={`#${n.toLowerCase()}`}
+              href={n === "Portfolio" ? "/portfolio.html" : `#${n.toLowerCase()}`}
               onClick={(e) => {
                 e.preventDefault();
-                onGo(n);
+                if (n === "Portfolio") {
+                  onOpenPortfolio();
+                } else {
+                  onGo(n);
+                }
               }}
               style={{
                 position: "relative",
@@ -533,26 +186,14 @@ function GlassNav({ active, onGo }: { active: string; onGo: (n: string) => void 
 
 function PortfolioContent() {
   const [active, setActive] = useState("Home");
-  const [tab, setTab] = useState<"Projects" | "Certificates" | "Tech Stack">("Projects");
-  const tabList = ["Projects", "Certificates", "Tech Stack"] as const;
+  const [leaving, setLeaving] = useState(false);
 
-  const [modalImg, setModalImg] = useState<{ src: string; title: string } | null>(null);
-  const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
-
-  const tabLinks = useRef<Record<string, HTMLButtonElement | null>>({});
-  const activeTabRef = useRef(tab);
-  activeTabRef.current = tab;
-  const [tabPill, setTabPill] = useState({ left: 0, width: 0, ready: false });
-
-  const measureTab = () => {
-    const el = tabLinks.current[activeTabRef.current];
-    if (el) setTabPill({ left: el.offsetLeft, width: el.offsetWidth, ready: true });
+  const openPortfolio = () => {
+    setLeaving(true);
+    setTimeout(() => {
+      window.location.href = "/portfolio.html";
+    }, 550);
   };
-  useLayoutEffect(measureTab, [tab]);
-  useEffect(() => {
-    window.addEventListener("resize", measureTab);
-    return () => window.removeEventListener("resize", measureTab);
-  }, []);
 
   const [cm, setCm] = useState({ name: "", text: "" });
   const [comments, setComments] = useState<{ id: string; name: string; text: string }[]>([]);
@@ -585,11 +226,12 @@ function PortfolioContent() {
   };
 
   useEffect(() => {
-    const ids = NAV.map((n) => n.toLowerCase());
+    const ids = ["home", "about", "contact"];
+    const labels: Record<string, string> = { home: "Home", about: "About", contact: "Contact" };
     const obs = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) setActive(NAV[ids.indexOf(e.target.id)]);
+          if (e.isIntersecting && labels[e.target.id]) setActive(labels[e.target.id]);
         }),
       { rootMargin: "-45% 0px -50% 0px" }
     );
@@ -654,25 +296,27 @@ function PortfolioContent() {
       `}</style>
 
       <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", zIndex: -10, pointerEvents: "none" }}>
-        <VideoBackground/>
+        <VideoBackground />
       </div>
 
-      <GlassNav active={active} onGo={go} />
+      <GlassNav active={active} onGo={go} onOpenPortfolio={openPortfolio} />
 
-      <OrbitHero
-        brand="Fahry Rizky"
-        titleLine1="PORTOFOLIO"
-        titleLine2="Creative & Builder."
-        subtitle={"A student at MAN 4 Jakarta with strong leadership qualities, creativity,\nand excellent communication skills. Experienced in visual design, event management, and content creation."}
-        primaryCta="View Portfolio"
-        secondaryCta="Contact Me"
-        photoSrc="/foto.jpg"
-        tileImages={{
-          m: "/project-1-new.png",
-          n: "/bijak-thumbnail.jpeg",
-          h: "/bisf-thumbnail.jpg",
-        }}
-      />
+      <div id="home">
+        <OrbitHero
+          brand="Fahry Rizky"
+          titleLine1="PORTOFOLIO"
+          titleLine2="Creative & Builder."
+          subtitle={"A student at MAN 4 Jakarta with strong leadership qualities, creativity,\nand excellent communication skills. Experienced in visual design, event management, and content creation."}
+          primaryCta="View Portfolio"
+          secondaryCta="Contact Me"
+          photoSrc="/foto.jpg"
+          tileImages={{
+            m: "/project-1-new.png",
+            n: "/bijak-thumbnail.jpeg",
+            h: "/bisf-thumbnail.jpg",
+          }}
+        />
+      </div>
 
       <section id="about" style={section}>
         <div style={wrap}>
@@ -690,7 +334,7 @@ function PortfolioContent() {
                 <a href={CV_FILE} download style={btnLight}>
                   <Icon n="file" size={18} /> Download CV
                 </a>
-                <button onClick={() => go("Portfolio")} style={btnLine}>
+                <button onClick={openPortfolio} style={btnLine}>
                   <Icon n="arrow" size={16} /> View Projects
                 </button>
               </div>
@@ -703,152 +347,6 @@ function PortfolioContent() {
           </div>
         </div>
       </section>
-
-      <section id="portfolio" style={section}>
-        <div style={wrap}>
-          <Reveal from="up">
-            <h2 style={h2}>Portfolio Showcase</h2>
-            <p style={sub}>Explore my journey through projects, certificates, and technical expertise.</p>
-          </Reveal>
-
-          <div style={{ position: "relative", display: "flex", gap: 4, padding: 8, margin: "48px auto", maxWidth: 640, borderRadius: 9999, border: "1px solid rgba(255,255,255,0.1)", background: "rgba(10,10,15,0.6)", backdropFilter: "blur(12px)", boxSizing: "border-box" }}>
-            <span aria-hidden style={{ ...glass, position: "absolute", top: 8, bottom: 8, left: tabPill.left, width: tabPill.width, borderRadius: 9999, opacity: tabPill.ready ? 1 : 0, transition: "left .55s cubic-bezier(.34,1.4,.64,1), width .55s cubic-bezier(.34,1.4,.64,1)" }} />
-            {tabList.map((t) => (
-              <button
-                key={t}
-                ref={(el) => {
-                  tabLinks.current[t] = el;
-                }}
-                onClick={() => setTab(t)}
-                style={{ flex: 1, position: "relative", zIndex: 1, padding: "14px 0", borderRadius: 9999, border: "none", background: "transparent", cursor: "pointer", fontFamily: "Syne, sans-serif", fontSize: 16, fontWeight: 500, color: tab === t ? "#fff" : "#8a8a8a", transition: "color .3s", textAlign: "center" }}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
-            {tab === "Projects" &&
-              PROJECTS.map((p, i) => (
-                <Reveal key={p.title} from={i % 2 === 0 ? "left" : "right"}>
-                  <article
-                    style={{ ...thickGlassCard, padding: 20, cursor: p.details ? "pointer" : "default", position: "relative", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" }}
-                    onClick={() => {
-                      if (p.details) {
-                        setSelectedProject(p);
-                      } else {
-                        setModalImg({ src: p.image, title: p.title });
-                      }
-                    }}
-                    className="group hover:shadow-indigo-500/20 transition-all duration-300"
-                  >
-                    <div>
-                      <div className="relative group/img overflow-hidden rounded-xl">
-                        <Img src={p.image} />
-                        {!p.details && (
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
-                            <span className="bg-white/25 backdrop-blur-md px-4 py-2 rounded-xl text-white text-sm font-semibold border border-white/30">Klik untuk memperbesar</span>
-                          </div>
-                        )}
-                      </div>
-                      <h3 style={{ fontFamily: "Syne, sans-serif", fontSize: 20, color: "#fff", margin: "16px 0 8px" }}>{p.title}</h3>
-                      <p style={{ fontFamily: "Syne, sans-serif", fontSize: 15, color: "#8a8a8a", margin: 0, lineHeight: 1.5 }}>{p.desc}</p>
-                    </div>
-                    {p.details && (
-                      <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-md border border-white/20 group-hover:bg-white/20 transition-all self-start">
-                        Lihat Detail <Icon n="arrow" size={14} />
-                      </div>
-                    )}
-                  </article>
-                </Reveal>
-              ))}
-
-            {tab === "Certificates" &&
-              CERTS.map((c, i) => (
-                <Reveal key={c.title} from={i % 2 === 0 ? "left" : "right"}>
-                  <article style={{ ...thickGlassCard, padding: 20, height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                    <div>
-                      <div className="relative group cursor-pointer rounded-xl overflow-hidden" onClick={() => setModalImg({ src: c.image, title: c.title })}>
-                        <Img src={c.image} />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="bg-white/25 backdrop-blur-md px-4 py-2 rounded-xl text-white text-sm font-semibold border border-white/30">Klik untuk memperbesar</span>
-                        </div>
-                      </div>
-                      <h3 style={{ fontFamily: "Syne, sans-serif", fontSize: 16, color: "#fff", textAlign: "center", margin: "16px 0 0" }}>{c.title}</h3>
-                    </div>
-                  </article>
-                </Reveal>
-              ))}
-
-            {tab === "Tech Stack" &&
-              TECH_STACK.map((ts, i) => (
-                <Reveal key={ts.name} from={i % 2 === 0 ? "left" : "right"}>
-                  <article style={{ ...thickGlassCard, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", height: "100%", justifyContent: "center" }}>
-                    <div style={{ width: 64, height: 64, borderRadius: 16, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", display: "grid", placeItems: "center", marginBottom: 16, padding: 12, boxSizing: "border-box" }}>
-                      <TechIcon src={ts.icon} name={ts.name} />
-                    </div>
-                    <h3 style={{ fontFamily: "Syne, sans-serif", fontSize: 20, color: "#fff", margin: "0 0 4px" }}>{ts.name}</h3>
-                    <p style={{ fontFamily: "Syne, sans-serif", fontSize: 14, color: "#8a8a8a", margin: 0 }}>{ts.desc}</p>
-                  </article>
-                </Reveal>
-              ))}
-          </div>
-        </div>
-      </section>
-
-      <AnimatePresence>
-        {modalImg && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setModalImg(null)} style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.85)", backdropFilter: "blur(12px)", display: "grid", placeItems: "center", padding: 24 }}>
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} onClick={(e) => e.stopPropagation()} style={{ position: "relative", maxWidth: "900px", width: "100%", background: "#111", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 24, padding: 20, boxSizing: "border-box" }}>
-              <button onClick={() => setModalImg(null)} style={{ position: "absolute", top: -15, right: -15, background: "#fff", color: "#000", border: "none", width: 36, height: 36, borderRadius: "50%", fontWeight: "bold", fontSize: 18, cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}>
-                ✕
-              </button>
-              <img src={modalImg.src} alt={modalImg.title} style={{ width: "100%", maxHeight: "75vh", objectFit: "contain", borderRadius: 12 }} />
-              <h3 style={{ fontFamily: "Syne, sans-serif", fontSize: 20, color: "#fff", textAlign: "center", margin: "20px 0 0" }}>{modalImg.title}</h3>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {selectedProject && selectedProject.details && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)} style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(16px)", display: "grid", placeItems: "center", padding: 24 }}>
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} onClick={(e) => e.stopPropagation()} style={{ position: "relative", maxWidth: "480px", width: "100%", background: "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)", backdropFilter: "blur(40px)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 32, padding: "32px 28px", boxSizing: "border-box", boxShadow: "0 24px 40px rgba(0,0,0,0.5)" }}>
-              <button onClick={() => setSelectedProject(null)} style={{ position: "absolute", top: 16, right: 16, background: "rgba(0,0,0,0.4)", color: "#fff", border: "1px solid rgba(255,255,255,0.25)", width: 36, height: 36, borderRadius: "50%", fontWeight: "bold", fontSize: 16, cursor: "pointer", display: "grid", placeItems: "center", zIndex: 10 }}>
-                ✕
-              </button>
-
-              {selectedProject.details.photo && (
-                <div style={{ width: "100%", height: 210, borderRadius: 20, overflow: "hidden", marginBottom: 20, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(0,0,0,0.2)" }}>
-                  <img src={selectedProject.details.photo} alt={selectedProject.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                </div>
-              )}
-
-              <h3 style={{ fontFamily: "Unbounded, sans-serif", fontSize: 22, color: "#fff", margin: "0 0 10px", lineHeight: 1.2 }}>{selectedProject.title}</h3>
-              <p style={{ fontFamily: "Syne, sans-serif", color: "#a3a3a3", margin: "0 0 24px", fontSize: 14, lineHeight: 1.6 }}>Pilih dokumen arsip untuk melihat detail dari inovasi proyek ini.</p>
-
-              <div style={{ display: "grid", gap: 14 }}>
-                {selectedProject.details.links?.map((link, idx) => (
-                  <a
-                    key={idx}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: 14, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 18, padding: "14px 20px", color: "#fff", textDecoration: "none", fontFamily: "Syne, sans-serif", fontSize: 15, fontWeight: 500 }}
-                    onMouseOver={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.15)")}
-                    onMouseOut={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
-                  >
-                    <div style={{ background: "rgba(255,255,255,0.1)", padding: 8, borderRadius: 10 }}>
-                      <Icon n={link.icon} size={18} />
-                    </div>
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <section id="contact" style={section}>
         <div style={wrap}>
@@ -909,6 +407,21 @@ function PortfolioContent() {
       <footer style={{ borderTop: "1px solid rgba(255,255,255,0.1)", padding: "24px", textAlign: "center", color: "#525252", fontSize: 14 }}>
         © 2026 Fahry Rizky Alfatan — All rights reserved.
       </footer>
+
+      {/* Overlay Transisi Blur ke /portfolio.html */}
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 9999,
+          pointerEvents: leaving ? "auto" : "none",
+          opacity: leaving ? 1 : 0,
+          backdropFilter: leaving ? "blur(20px)" : "blur(0px)",
+          WebkitBackdropFilter: leaving ? "blur(20px)" : "blur(0px)",
+          background: leaving ? "rgba(35, 31, 41, 0.88)" : "rgba(35, 31, 41, 0)",
+          transition: "opacity 0.55s ease, backdrop-filter 0.55s ease, background 0.55s ease",
+        }}
+      />
     </div>
   );
 }

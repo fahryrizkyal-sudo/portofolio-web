@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Lanterns — Haunted Hall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<style>
+:root{
+  --wall:#2C2933;
+  --ink:#F2ECE2;
+  --ink-60:rgba(242,236,226,.6);
+  --ink-35:rgba(242,236,226,.35);
+  --ink-15:rgba(242,236,226,.15);
+  --chip-on:#F3B562;
+  --chip-ink:#1F1D24;
+  --drawer:#34303D;
+  --page:#231F29;
+  --band:#2A2631;
+  --mat:#B8893E;
+  --pill:#F2ECE2;
+  --pill-ink:#1F1D24;
+  --accent:#F2ECE2;
+  --accent-ink:#1F1D24;
+  --add-hover:#E2D8C8;
+  --toggle:#F2ECE2;
+  --u:min(calc(100vw / 1440), calc(100vh / 900));
+  --w:calc(100vw / 1440);
+}
+@media (max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px){
+  :root{--u:1px;--w:1px}
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--wall);color:var(--ink);-webkit-font-smoothing:antialiased;font-family:"Newsreader",Georgia,serif}
+button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* Nav */
+.nav{position:fixed;top:0;left:0;right:0;height:calc(58 * var(--u));display:flex;align-items:center;padding:0 calc(27 * var(--u));z-index:30;transition:background .3s ease,border-color .3s ease;border-bottom:1px solid transparent}
+.nav.solid{background:var(--page);border-bottom-color:var(--ink-15)}
+.logo{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:max(11px,calc(21 * var(--u)));letter-spacing:-.01em;margin-right:calc(36 * var(--u))}
+.nav-links{display:flex;align-items:center;gap:calc(22 * var(--u))}
+.nav-links button,.nav-links a{font-family:"Newsreader",Georgia,serif;font-size:max(11px,calc(13.5 * var(--u)));opacity:.85;min-height:24px;display:inline-flex;align-items:center;transition:opacity .2s}
+.nav-links button:hover,.nav-links a:hover{opacity:1}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:calc(14 * var(--u))}
+.search-pill{width:calc(159 * var(--u));height:calc(27 * var(--u));border:1px solid var(--ink-35);border-radius:99px;padding:0 calc(6 * var(--u)) 0 calc(11 * var(--u));display:flex;align-items:center;gap:calc(6 * var(--u));font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(12 * var(--u)));color:var(--ink-60)}
+.search-pill kbd{margin-left:auto;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(9 * var(--u)));border:1px solid var(--ink-15);border-radius:4px;padding:1px 4px;color:var(--ink-35)}
+.curr-pill{height:calc(27 * var(--u));border:1px solid var(--ink-35);border-radius:99px;padding:0 calc(10 * var(--u));display:inline-flex;align-items:center;gap:6px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10.5 * var(--u)))}
+.icon-btn{position:relative;width:max(24px,calc(26 * var(--u)));height:max(24px,calc(26 * var(--u)));display:inline-flex;align-items:center;justify-content:center}
+.icon-btn svg{width:calc(18 * var(--u));height:calc(18 * var(--u));stroke:var(--ink);fill:none;stroke-width:1.6}
+.bag-badge{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;border-radius:99px;background:var(--ink);color:var(--pill-ink);font-family:"DM Mono",ui-monospace,monospace;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.bag-badge.show{display:flex}
+
+/* Gallery */
+#gallery{position:fixed;inset:0;touch-action:none;cursor:grab}
+#gallery.dragging{cursor:grabbing}
+#gallery.hovering{cursor:pointer}
+#gallery canvas{display:block;width:100%;height:100%;opacity:1;transition:opacity .3s ease}
+#veil{position:fixed;inset:0;background:var(--wall);z-index:25;pointer-events:none;opacity:1;transition:opacity .9s ease-out}
+#veil.gone{opacity:0}
+
+/* Gallery UI */
+.gui{position:fixed;inset:0;z-index:20;pointer-events:none;transition:opacity .3s ease,visibility .3s ease}
+.gui.hidden{opacity:0;visibility:hidden}
+.gui>*{pointer-events:auto}
+.arrows{position:absolute;left:calc(27 * var(--u));top:calc(262 * var(--u));display:flex;flex-direction:column;gap:calc(10 * var(--u))}
+.arrow-btn{width:calc(50 * var(--u));height:calc(50 * var(--u));border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;transition:background .25s ease,color .25s ease}
+.arrow-btn svg{width:calc(20 * var(--u));height:calc(20 * var(--u));stroke:currentColor;fill:none;stroke-width:1.5}
+.arrow-btn:hover{background:var(--ink);color:var(--wall)}
+.hint{position:absolute;right:calc(27 * var(--u));bottom:calc(229 * var(--u));text-align:right;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--u)));letter-spacing:.12em;line-height:1.65;text-transform:uppercase;color:var(--ink-60)}
+.toggle{position:absolute;right:calc(29 * var(--u));bottom:calc(174 * var(--u));display:inline-flex;border:1px solid var(--ink-35);border-radius:99px;padding:calc(2 * var(--u));gap:calc(2 * var(--u))}
+.toggle button{height:max(24px,calc(22 * var(--u)));padding:0 calc(14 * var(--u));border-radius:99px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(9.5 * var(--u)));letter-spacing:.12em;transition:background .2s,color .2s}
+.toggle button.active{background:var(--toggle);color:var(--pill-ink)}
+.caption{position:absolute;left:calc(25 * var(--u));bottom:calc(30 * var(--u));pointer-events:auto}
+.mask{display:block;overflow:hidden}
+.mask>span{display:inline-block}
+.kicker{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11.5 * var(--u)));letter-spacing:.14em;width:max-content;margin:0 0 calc(10 * var(--u)) calc(3 * var(--u));color:var(--ink-60)}
+.headline-wrap{position:relative;display:inline-flex;align-items:flex-end}
+.headline{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(170 * var(--u));line-height:.82;letter-spacing:.005em;white-space:nowrap;transform:scaleX(.855);transform-origin:bottom left}
+.enter-link{position:absolute;bottom:0;margin-bottom:calc(9 * var(--u));font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--u)));letter-spacing:.12em;border-bottom:1px solid var(--ink);padding-bottom:calc(2 * var(--u));min-height:24px;white-space:nowrap;display:inline-flex;align-items:flex-end}
+
+@keyframes riseUp{from{transform:translateY(105%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.entered .anim-rise{animation:riseUp 1s cubic-bezier(.2,.7,.2,1) backwards}
+.entered .anim-fade{animation:fadeIn 1s cubic-bezier(.2,.7,.2,1) backwards}
+
+/* Floating Pill */
+#pill{position:fixed;z-index:22;pointer-events:none;background:var(--pill);color:var(--pill-ink);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--u)));letter-spacing:.14em;padding:calc(7 * var(--u)) calc(13 * var(--u));border-radius:99px;transform:translate(-50%,-50%);opacity:0;transition:opacity .12s ease;white-space:nowrap}
+#pill.show{opacity:1}
+
+/* Print Page */
+#page{position:fixed;inset:0;z-index:15;background:var(--page);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+#page.open{opacity:1;visibility:visible}
+.page-grid{padding-top:calc(96 * var(--w));display:grid;grid-template-columns:calc(712 * var(--w)) calc(638 * var(--w))}
+.page-left .sticky{position:sticky;top:calc(96 * var(--w));padding-left:calc(184 * var(--w));width:calc(544 * var(--w))}
+.product-art{width:calc(360 * var(--w));aspect-ratio:3/4.08;background-color:#1a1720;box-shadow:0 0 0 calc(10 * var(--w)) var(--mat),0 calc(2 * var(--w)) calc(10 * var(--w)) calc(10 * var(--w)) rgba(0,0,0,.18)}
+.meta-row{width:calc(360 * var(--w));margin-top:calc(34 * var(--w));display:flex;align-items:center;justify-content:space-between;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));color:var(--ink-60)}
+.page-right{padding-right:calc(48 * var(--w))}
+.p-title{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(46 * var(--w));text-transform:uppercase;line-height:1}
+.p-artist{margin:calc(6 * var(--w)) 0 0;font-style:italic;font-size:calc(19 * var(--w))}
+.p-desc{margin:calc(18 * var(--w)) 0 0;font-size:max(11px,calc(14.5 * var(--w)));line-height:1.55;color:var(--ink-60);max-width:calc(560 * var(--w))}
+.p-price{margin:calc(20 * var(--w)) 0 0;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(15 * var(--w)))}
+.p-tax{margin:calc(6 * var(--w)) 0 0;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--w)));color:var(--ink-60)}
+.opt-group{margin-top:calc(21 * var(--w))}
+.opt-label{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--w)));text-transform:uppercase;letter-spacing:.1em;margin-bottom:calc(8 * var(--w))}
+.opt-label span{color:var(--ink-60);text-transform:none;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:calc(13 * var(--w))}
+.chip{height:max(28px,calc(32 * var(--w)));padding:0 calc(14 * var(--w));border:1px solid var(--ink-35);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10.5 * var(--w)));display:inline-flex;align-items:center;justify-content:center}
+.chip.on{background:var(--chip-on);color:var(--chip-ink);border-color:var(--chip-on)}
+.frame-chip{width:calc(121 * var(--w));height:calc(126 * var(--w));border:1px solid var(--ink-15);background:rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--w)));color:var(--ink)}
+.frame-chip.on{border-color:var(--chip-on);background:rgba(243,181,98,.25)}
+.frame-thumb{width:calc(38 * var(--w));aspect-ratio:3/4}
+.buy-row{margin-top:calc(42 * var(--w));display:flex;gap:calc(26 * var(--w))}
+.qty{width:calc(100 * var(--w));height:calc(50 * var(--w));border:1px solid var(--ink-35);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(13 * var(--w)))}
+.qty button{width:max(24px,calc(24 * var(--w)));height:max(24px,calc(24 * var(--w)));display:inline-flex;align-items:center;justify-content:center}
+.add-btn{flex:1;height:calc(50 * var(--w));background:var(--accent);color:var(--accent-ink);font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:calc(16 * var(--w));letter-spacing:.12em;transition:background .2s}
+.add-btn:hover{background:var(--add-hover)}
+.accordions{margin-top:calc(36 * var(--w))}
+.acc-item{border-top:1px solid var(--ink-35)}
+.acc-item:last-child{border-bottom:1px solid var(--ink-35)}
+.acc-head{width:100%;min-height:max(32px,calc(40 * var(--w)));display:flex;align-items:center;justify-content:space-between;font-size:max(11px,calc(15 * var(--w)));text-align:left}
+.acc-plus{font-family:"DM Mono",ui-monospace,monospace;transition:transform .25s ease}
+.acc-item.open .acc-plus{transform:rotate(45deg)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--ink-60);font-size:max(11px,calc(13.5 * var(--w)));line-height:1.55}
+.acc-body p{margin:0 0 calc(14 * var(--w))}
+.fade-delayed{opacity:0;transition:opacity .15s ease}
+.fade-delayed.show{opacity:1}
+
+/* Collection Band */
+.coll-band{margin-top:calc(70 * var(--w));background:var(--band);padding:calc(36 * var(--w)) calc(48 * var(--w)) calc(80 * var(--w))}
+.coll-title{margin:0 0 calc(28 * var(--w));font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(38 * var(--w))}
+.coll-row{display:flex;gap:calc(87 * var(--w));flex-wrap:wrap}
+.card{width:calc(168 * var(--w));cursor:pointer;text-align:left}
+.card-art{width:100%;aspect-ratio:3/4;box-shadow:0 0 0 calc(7 * var(--w)) var(--mat);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.card:hover .card-art{transform:translateY(calc(-4 * var(--w)))}
+.card-title{margin-top:calc(16 * var(--w));font-weight:500;font-size:max(11px,calc(14 * var(--w)))}
+.card-artist{font-style:italic;font-size:max(11px,calc(13.5 * var(--w)));color:var(--ink-60)}
+.card-price{margin-top:4px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)))}
+
+/* List View */
+#list{position:fixed;inset:0;z-index:14;background:var(--page);overflow-y:auto;padding:calc(110 * var(--w)) calc(48 * var(--w)) calc(80 * var(--w));opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+#list.open{opacity:1;visibility:visible}
+#list h2{margin:0 0 calc(36 * var(--w));font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(38 * var(--w))}
+.list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(200 * var(--w)),1fr));gap:calc(46 * var(--w)) calc(36 * var(--w))}
+
+/* Bag Drawer */
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:calc(387 * var(--w));z-index:40;background:var(--drawer);padding:calc(28 * var(--w)) calc(28 * var(--w)) calc(28 * var(--w)) calc(32 * var(--w));display:flex;flex-direction:column;transform:translateX(101%);transition:transform .45s cubic-bezier(.1,.85,.2,1)}
+aside.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:calc(24 * var(--w))}
+.drawer-head h3{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(26 * var(--w))}
+.drawer-items{flex:1;overflow-y:auto}
+.bag-empty{margin-top:calc(120 * var(--w));text-align:center;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));color:var(--ink-60);letter-spacing:.12em}
+.bag-row{display:flex;gap:calc(14 * var(--w));padding:calc(12 * var(--w)) 0;border-bottom:1px solid var(--ink-15);animation:fadeIn .3s ease}
+.bag-thumb{width:calc(66 * var(--w));aspect-ratio:3/4;flex:none;box-shadow:0 0 0 3px var(--mat)}
+.bag-meta{flex:1;min-width:0}
+.bag-title{font-size:max(11px,calc(14 * var(--w)));font-weight:500}
+.bag-artist{font-style:italic;font-size:max(11px,calc(13 * var(--w)));color:var(--ink-60)}
+.bag-size{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));color:var(--ink-60);margin-top:4px}
+.bag-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)))}
+.drawer-foot{border-top:1px solid var(--ink-35);padding-top:calc(16 * var(--w))}
+.sub-row{display:flex;justify-content:space-between;margin-bottom:calc(14 * var(--w));font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(13 * var(--w)))}
+.checkout-btn{width:100%;height:calc(50 * var(--w));background:var(--accent);color:var(--accent-ink);font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:calc(17 * var(--w));letter-spacing:.12em}
+
+/* Small Screen Layout */
+@media (max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px){
+  .nav{height:52px;padding:0 16px}
+  .logo{font-size:19px}
+  .nav-links,.search-pill,.curr-pill,.hide-sm{display:none}
+  .hint{top:62px;bottom:auto;left:16px;right:16px;text-align:left;font-size:11px}
+  .caption{left:14px;bottom:100px}
+  .kicker{font-size:11px}
+  .headline-wrap{flex-direction:column;align-items:flex-start}
+  .headline{font-size:min(23.5vw,19vh);line-height:.84;white-space:normal;transform:none}
+  .enter-link{position:static;margin:12px 0 0}
+  .arrows{left:16px;top:auto;bottom:24px;flex-direction:row}
+  .arrow-btn{width:44px;height:44px}
+  .toggle{right:16px;bottom:30px}
+  .toggle button{height:26px}
+  .page-grid{display:block;padding:64px 20px 0;max-width:680px;margin:0 auto}
+  .page-left .sticky{position:static;padding:0;width:100%}
+  .product-art{width:100%;max-width:420px;margin:0 auto;box-shadow:0 0 0 8px var(--mat)}
+  .meta-row{width:100%;max-width:420px;margin:20px auto}
+  .page-right{padding:24px 0 0}
+  .p-title{font-size:36px}
+  .p-artist{font-size:18px}
+  .chips{gap:8px}
+  .chip{height:36px;font-size:11px}
+  .frame-chip{width:min(calc((100vw - 60px) / 3),190px);height:118px}
+  .coll-band{padding:30px 0 60px max(20px,calc((100vw - 640px) / 2))}
+  .coll-row{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-right:20px}
+  .card{width:150px;flex:none;scroll-snap-align:start}
+  #list{padding:80px 20px 60px}
+  .list-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+  aside.drawer{width:min(88vw,380px);padding:22px 20px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .headline{font-size:min(13vw,26vh);white-space:nowrap}
+  .caption{bottom:18px}
+  .hint{display:none}
+  .arrows{left:auto;right:16px;bottom:20px}
+  .toggle{top:60px;bottom:auto;right:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <button class="logo" id="logoBtn">Lanterns</button>
+  <nav class="nav-links">
+    <button id="navIndex">Index</button>
+    <button id="navShop">Shop</button>
+    <a href="/">Home</a>
+  </nav>
+  <div class="nav-right">
+    <div class="search-pill"><span>Search…</span><kbd>⌘K</kbd></div>
+    <div class="curr-pill">USD ▾</div>
+    <button class="icon-btn hide-sm" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg></button>
+    <button class="icon-btn hide-sm" aria-label="Saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>
+    <button class="icon-btn" id="bagBtn" aria-label="Bag">
+      <svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="bag-badge" id="bagBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="gallery"></main>
+<div id="veil"></div>
+
+<div class="gui" id="gui">
+  <div class="arrows">
+    <button class="arrow-btn" id="prevBtn" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <button class="arrow-btn" id="nextBtn" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="hint" id="hint">
+    <span class="mask"><span class="anim-rise" style="animation-delay:250ms">Scroll or drag to walk round</span></span>
+    <span class="mask"><span class="anim-rise" style="animation-delay:310ms">Click a painting to look closer</span></span>
+  </div>
+  <div class="toggle">
+    <button id="togGallery" class="active">GALLERY</button>
+    <button id="togList">LIST</button>
+  </div>
+  <div class="caption">
+    <div class="kicker"><span class="mask"><span class="anim-rise" style="animation-delay:370ms">YOU ARE WALKING PAST</span></span></div>
+    <div class="headline-wrap">
+      <h1 class="headline" id="headline"><span class="mask"><span class="anim-rise" style="animation-delay:430ms">HAUNTED HALL</span></span></h1>
+      <button class="enter-link" id="enterBtn"><span class="mask"><span class="anim-rise" style="animation-delay:490ms">ENTER THE COLLECTION →</span></span></button>
+    </div>
+  </div>
+</div>
+
+<div id="pill">OPEN THE PRINT</div>
+
+<section id="page">
+  <div class="page-grid">
+    <div class="page-left">
+      <div class="sticky">
+        <div class="product-art" id="pageArt"></div>
+        <div class="meta-row fade-delayed" id="pageMeta"><span>1/1</span><span>View in room</span><span>Save</span></div>
+      </div>
+    </div>
+    <div class="page-right fade-delayed" id="pageRight">
+      <h2 class="p-title" id="pTitle"></h2>
+      <p class="p-artist" id="pArtist"></p>
+      <p class="p-desc" id="pDesc"></p>
+      <p class="p-price" id="pPrice"></p>
+      <p class="p-tax">Prices include VAT. Shipping calculated at checkout.</p>
+
+      <div class="opt-group">
+        <div class="opt-label">Paper <span id="lblPaper">Art Paper</span></div>
+        <div class="chips" id="paperChips"></div>
+      </div>
+      <div class="opt-group">
+        <div class="opt-label">Size <span id="lblSize">11.7 × 16.5" (A3)</span></div>
+        <div class="chips" id="sizeChips"></div>
+      </div>
+      <div class="opt-group">
+        <div class="opt-label">Signature <span id="lblSig">Unsigned</span></div>
+        <div class="chips" id="sigChips"></div>
+      </div>
+      <div class="opt-group">
+        <div class="opt-label">Frame <span id="lblFrame">Unframed</span></div>
+        <div class="chips" id="frameChips"></div>
+      </div>
+
+      <div class="buy-row">
+        <div class="qty"><button id="qtyMinus">−</button><span id="qtyVal">1</span><button id="qtyPlus">+</button></div>
+        <button class="add-btn" id="addBtn">ADD TO BAG</button>
+      </div>
+
+      <div class="accordions">
+        <div class="acc-item">
+          <button class="acc-head">Paper &amp; Sizes <span class="acc-plus">+</span></button>
+          <div class="acc-body"><p>Art Paper is a smooth 200 gsm matte stock. Fine Art Paper is a 310 gsm cotton rag with a soft texture. Recycled Paper is 100% post-consumer fibre.</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head">Delivery Info <span class="acc-plus">+</span></button>
+          <div class="acc-body"><p>Prints are made to order and ship rolled in a tube within 3–5 working days. Framed pieces ship flat within 7–10 working days.</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head">Returns Policy <span class="acc-plus">+</span></button>
+          <div class="acc-body"><p>Unframed prints can be returned within 30 days in their original tube. Signed editions are final sale.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="coll-band fade-delayed" id="pageColl">
+    <h3 class="coll-title">GET THE COLLECTION</h3>
+    <div class="coll-row" id="collRow"></div>
+  </div>
+</section>
+
+<section id="list">
+  <h2>HAUNTED HALL — ALL PRINTS</h2>
+  <div class="list-grid" id="listGrid"></div>
+</section>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>YOUR BAG</h3>
+    <button id="closeDrawer" style="font-size:24px">×</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot">
+    <div class="sub-row"><span>Subtotal</span><span id="bagSub">$ 0.00</span></div>
+    <button class="checkout-btn">CHECKOUT →</button>
+  </div>
+</aside>
+
+<script type="module">
+import * as THREE from "three";
+
+const SHEET_URL = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_135004_ea641fdd-5fce-4f49-b21e-971e0612822f.png&w=1744&q=85";
+const SHEET_W = 1744, SHEET_H = 2336;
+const COLS = [[0,576],[588,1159],[1169,1743]];
+const ROWS = [[0,767],[778,1536],[1546,2335]];
+
+const PRINTS = [
+  { title:"Lantern Ghost", artist:"Edmund Greyle", year:2024, price:60, desc:"A little sheet ghost in a lace collar carrying a lantern" },
+  { title:"Lady in Lilac", artist:"Agatha Thorne", year:2024, price:65, desc:"A gentle ghost lady in a high-necked Victorian gown" },
+  { title:"The Swing", artist:"Percy Wick", year:2023, price:55, desc:"A sheet ghost on a garden swing among the roses" },
+  { title:"Mirror Guest", artist:"Hester Vane", year:2024, price:60, desc:"A shy ghost peeking out of a gilded oval mirror" },
+  { title:"Night Tea", artist:"Ottoline Marsh", year:2023, price:55, desc:"A ghost taking tea by candlelight" },
+  { title:"The Stairs", artist:"Silas Gloam", year:2024, price:60, desc:"Lantern-lit stairs with a tiny ghost at the top" },
+  { title:"Moon Visitor", artist:"Beatrix Hollow", year:2022, price:55, desc:"A ghost visitor resting by a moonlit window" },
+  { title:"Candle Hour", artist:"Ambrose Pell", year:2024, price:60, desc:"A candle-lit hallway and a small ghost holding a candle" },
+  { title:"Last Waltz", artist:"Clementine Ash", year:2023, price:65, desc:"Two ghosts waltzing beneath a chandelier" }
+];
+
+function getCell(i){
+  const [cs, ce] = COLS[i % 3];
+  const [rs, re] = ROWS[Math.floor(i / 3)];
+  return { x: cs + 6, y: rs + 6, w: ce - cs - 12, h: re - rs - 12 };
+}
+function applyDomCrop(el, i){
+  const rect = el.getBoundingClientRect();
+  const W = rect.width || el.offsetWidth || 168;
+  const H = rect.height || el.offsetHeight || 224;
+  const c = getCell(i);
+  const sx = W / c.w, sy = H / c.h;
+  el.style.backgroundImage = `url("${SHEET_URL}")`;
+  el.style.backgroundRepeat = "no-repeat";
+  el.style.backgroundSize = `${SHEET_W * sx}px ${SHEET_H * sy}px`;
+  el.style.backgroundPosition = `${-c.x * sx}px ${-c.y * sy}px`;
+}
+
+const smMQ = window.matchMedia("(max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px)");
+const rmMQ = window.matchMedia("(prefers-reduced-motion:reduce)");
+const isSmall = () => smMQ.matches;
+const reduced = () => rmMQ.matches;
+
+/* Three.js Scene */
+const container = document.getElementById("gallery");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#26232C");
+scene.fog = new THREE.Fog("#26232C", 10, 46);
+
+const camera = new THREE.PerspectiveCamera(window.innerWidth >= window.innerHeight ? 56 : 70, window.innerWidth / window.innerHeight, 0.05, 100);
+scene.add(new THREE.HemisphereLight(0xfffdf6, 0xe9cfa6, 1.55));
+scene.add(new THREE.AmbientLight(0xfff6e6, 0.55));
+
+const R = 18, RIN = 12.2, H = 6.2, PW = 1.36, PH = 1.36 * 763 / 567, PY = 1.95;
+
+function makeGradTex(stops, w = 4, h = 256){
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  stops.forEach(([p, col]) => g.addColorStop(p, col));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const outerWall = new THREE.Mesh(
+  new THREE.CylinderGeometry(R, R, H, 160, 1, true),
+  new THREE.MeshBasicMaterial({ map: makeGradTex([[0,"#1C1A21"],[.2,"#2A2730"],[.6,"#2A2730"],[.86,"#25222B"],[1,"#18161C"]]), side: THREE.BackSide })
+);
+outerWall.position.y = H / 2;
+scene.add(outerWall);
+
+const innerPillar = new THREE.Mesh(
+  new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
+  new THREE.MeshBasicMaterial({ map: makeGradTex([[0,"#1E1C23"],[.3,"#2E2B35"],[.8,"#2A2730"],[1,"#1A181F"]]), side: THREE.FrontSide })
+);
+innerPillar.position.y = H / 2;
+scene.add(innerPillar);
+
+const floorCv = document.createElement("canvas");
+floorCv.width = 1024; floorCv.height = 1024;
+const fCtx = floorCv.getContext("2d");
+const fGrad = fCtx.createRadialGradient(512, 512, 512 * RIN / R, 512, 512, 512);
+fGrad.addColorStop(0, "#16141A");
+fGrad.addColorStop(0.55, "#1F1D24");
+fGrad.addColorStop(1, "#18161C");
+fCtx.fillStyle = fGrad;
+fCtx.fillRect(0, 0, 1024, 1024);
+const floorTex = new THREE.CanvasTexture(floorCv);
+floorTex.colorSpace = THREE.SRGBColorSpace;
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ map: floorTex }));
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: "#211E26", side: THREE.BackSide }));
+ceiling.rotation.x = -Math.PI / 2;
+ceiling.position.y = H;
+scene.add(ceiling);
+
+/* Glow texture */
+const glowCv = document.createElement("canvas");
+glowCv.width = 256; glowCv.height = 512;
+const gCtx = glowCv.getContext("2d");
+gCtx.save();
+gCtx.translate(128, 186);
+gCtx.scale(1, 1.3);
+const gg = gCtx.createRadialGradient(0, 0, 0, 0, 0, 128);
+gg.addColorStop(0, "rgba(255,196,120,0.95)");
+gg.addColorStop(0.32, "rgba(255,196,120,0.59)");
+gg.addColorStop(0.66, "rgba(255,196,120,0.19)");
+gg.addColorStop(1, "rgba(255,196,120,0)");
+gCtx.fillStyle = gg;
+gCtx.fillRect(-128, -200, 256, 512);
+gCtx.restore();
+gCtx.globalCompositeOperation = "destination-in";
+const mg = gCtx.createLinearGradient(0, 0, 0, 512);
+mg.addColorStop(0, "rgba(0,0,0,1)");
+mg.addColorStop(0.4, "rgba(0,0,0,1)");
+mg.addColorStop(0.7, "rgba(0,0,0,0.16)");
+mg.addColorStop(0.9, "rgba(0,0,0,0)");
+gCtx.fillStyle = mg;
+gCtx.fillRect(0, 0, 256, 512);
+const glowTex = new THREE.CanvasTexture(glowCv);
+glowTex.colorSpace = THREE.SRGBColorSpace;
+
+const shCv = document.createElement("canvas");
+shCv.width = 128; shCv.height = 128;
+const sCtx = shCv.getContext("2d");
+const sg = sCtx.createRadialGradient(64, 64, 16, 64, 64, 64);
+sg.addColorStop(0, "rgba(0,0,0,0.5)");
+sg.addColorStop(1, "rgba(0,0,0,0)");
+sCtx.fillStyle = sg;
+sCtx.fillRect(0, 0, 128, 128);
+const shTex = new THREE.CanvasTexture(shCv);
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const printMeshes = [];
+const printGroups = [];
+const frameMat = new THREE.MeshBasicMaterial({ color: "#B8893E" });
+const shadowMat = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false });
+
+function makeLabelTex(p){
+  const cv = document.createElement("canvas");
+  cv.width = 640; cv.height = 260;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#F2ECE2";
+  ctx.font = "500 58px Newsreader, Georgia, serif";
+  ctx.fillText(p.artist, 30, 82);
+  ctx.font = "italic 400 54px Newsreader, Georgia, serif";
+  ctx.fillText(p.title, 30, 150);
+  ctx.globalAlpha = 0.7;
+  ctx.font = "400 30px 'DM Mono', monospace";
+  ctx.fillText(`${p.year} · PRINT`, 30, 215);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const loader = new THREE.TextureLoader();
+loader.setCrossOrigin("anonymous");
+let loaded = false;
+
+function buildGallery(sheetTex){
+  const labelTextures = PRINTS.map(makeLabelTex);
+
+  const addPrint = (index, angle, isOuter) => {
+    const grp = new THREE.Group();
+    const rr = isOuter ? 17.98 : 12.22;
+    grp.position.set(Math.cos(angle) * rr, 0, Math.sin(angle) * rr);
+    if (isOuter) grp.lookAt(0, 0, 0);
+    else grp.lookAt(Math.cos(angle) * rr * 2, 0, Math.sin(angle) * rr * 2);
+
+    const glowGeo = new THREE.PlaneGeometry(1.75 * PW, 1.6 * PH, 32, 1);
+    const pos = glowGeo.attributes.position;
+    const sign = isOuter ? 1 : -1;
+    for (let i = 0; i < pos.count; i++){
+      const x = pos.getX(i);
+      pos.setZ(i, sign * (rr - Math.sqrt(Math.max(0.01, rr * rr - x * x))));
+    }
+    const glowMesh = new THREE.Mesh(glowGeo, new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+    glowMesh.position.set(0, PY + 0.276 * PH, 0.005);
+    grp.add(glowMesh);
+
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.25 * PW, 1.18 * PH), shadowMat);
+    sh.position.set(0.05, PY - 0.06, 0.01);
+    grp.add(sh);
+
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06), frameMat);
+    frame.position.set(0, PY, 0.045);
+    grp.add(frame);
+
+    const c = getCell(index);
+    const tex = sheetTex.clone();
+    tex.needsUpdate = true;
+    tex.repeat.set(c.w / SHEET_W, c.h / SHEET_H);
+    tex.offset.set(c.x / SHEET_W, 1 - (c.y + c.h) / SHEET_H);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex }));
+    art.position.set(0, PY, 0.077);
+    art.userData = { index, angle, isOuter, group: grp };
+    grp.add(art);
+    printMeshes.push(art);
+
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92 * 260 / 640), new THREE.MeshBasicMaterial({ map: labelTextures[index], transparent: true, depthWrite: false }));
+    lbl.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
+    grp.add(lbl);
+
+    scene.add(grp);
+    printGroups.push(grp);
+  };
+
+  for (let s = 0; s < 36; s++) addPrint(s % 9, s * Math.PI * 2 / 36, true);
+  for (let k = 0; k < 24; k++) addPrint((k + 4) % 9, (k + 0.5) * Math.PI * 2 / 24, false);
+}
+
+/* Camera & Interaction */
+const STEP = Math.PI * 2 / 36;
+const walkD = () => isSmall() ? 0.14 + 0.9 * STEP : 0.14;
+const walkPose = () => isSmall() ? { r: 15.4, yaw: -0.42, y: 1.90, pitch: -0.10 } : { r: 15.6, yaw: -0.30, y: 1.92, pitch: -0.12 };
+const focusPose = (isOuter) => isSmall()
+  ? { r: isOuter ? R - 5.2 : RIN + 5.2, yaw: isOuter ? Math.PI / 2 : -Math.PI / 2, y: PY - 1.05, pitch: 0 }
+  : { r: isOuter ? R - 4.26 : RIN + 4.26, yaw: isOuter ? Math.PI / 2 : -Math.PI / 2, y: PY - 0.52, pitch: 0 };
+
+let pose = { th: walkD() + 0.16, ...walkPose() };
+pose.r -= 0.35;
+let targetTh = walkD();
+let glide = null;
+let focused = null;
+let lastPrintIdx = 0;
+let intro = null;
+
+function applyCamera(){
+  camera.position.set(Math.cos(pose.th) * pose.r, pose.y, Math.sin(pose.th) * pose.r);
+  const tx = Math.sin(pose.th), tz = -Math.cos(pose.th);
+  const nx = Math.cos(pose.th), nz = Math.sin(pose.th);
+  const dx = Math.cos(pose.yaw) * tx + Math.sin(pose.yaw) * nx;
+  const dz = Math.cos(pose.yaw) * tz + Math.sin(pose.yaw) * nz;
+  camera.lookAt(camera.position.x + dx, camera.position.y + pose.pitch, camera.position.z + dz);
+}
+
+function setHint(isFocus){
+  const h = document.getElementById("hint");
+  h.innerHTML = isFocus
+    ? `<span class="mask"><span>Click the painting to open it</span></span><span class="mask"><span>Esc or click away to step back</span></span>`
+    : `<span class="mask"><span>Scroll or drag to walk round</span></span><span class="mask"><span>Click a painting to look closer</span></span>`;
+}
+
+function startGlide(toPose, dur = 0.95){
+  if (reduced()){ pose = { ...toPose }; glide = null; return; }
+  glide = { from: { ...pose }, to: { ...toPose }, start: performance.now(), dur: dur * 1000 };
+}
+
+function stepBack(){
+  if (!focused) return;
+  focused = null;
+  document.getElementById("pill").classList.remove("show");
+  targetTh = pose.th + walkD();
+  startGlide({ th: targetTh, ...walkPose() }, 0.95);
+  setHint(false);
+}
+
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let downX = 0, downY = 0, downTh = 0, dragging = false, moved = false;
+
+container.addEventListener("pointerdown", (e) => {
+  downX = e.clientX; downY = e.clientY; downTh = targetTh; dragging = true; moved = false;
+  container.classList.add("dragging");
+});
+window.addEventListener("pointermove", (e) => {
+  ptr.x = (e.clientX / window.innerWidth) * 2 - 1;
+  ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+  if (dragging){
+    const dx = e.clientX - downX, dy = e.clientY - downY;
+    if (Math.hypot(dx, dy) > 6){
+      moved = true;
+      if (focused) stepBack();
+      const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      targetTh = downTh + delta * (isSmall() ? 0.0042 : 0.0022);
+      glide = null;
+    }
+    return;
+  }
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(printMeshes)[0];
+  container.classList.toggle("hovering", Boolean(hit));
+  const pill = document.getElementById("pill");
+  if (focused && hit && hit.object === focused && !isSmall()){
+    pill.style.left = `${e.clientX}px`;
+    pill.style.top = `${e.clientY}px`;
+    pill.classList.add("show");
+  } else if (!isSmall()) {
+    pill.classList.remove("show");
+  }
+});
+window.addEventListener("pointerup", (e) => {
+  if (!dragging) return;
+  dragging = false;
+  container.classList.remove("dragging");
+  if (!moved){
+    ptr.x = (e.clientX / window.innerWidth) * 2 - 1;
+    ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(printMeshes)[0];
+    if (hit){
+      const obj = hit.object;
+      if (focused === obj){
+        openPrint(obj.userData.index);
+      } else {
+        focused = obj;
+        lastPrintIdx = obj.userData.index;
+        let a = obj.userData.angle;
+        while (a - pose.th > Math.PI) a -= Math.PI * 2;
+        while (a - pose.th < -Math.PI) a += Math.PI * 2;
+        startGlide({ th: a, ...focusPose(obj.userData.isOuter) }, 0.95);
+        setHint(true);
+      }
+    } else if (focused) {
+      stepBack();
+    }
+  }
+});
+container.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (focused) stepBack();
+  const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  targetTh += -dy * 0.0016;
+  glide = null;
+}, { passive: false });
+
+function snapStep(d){
+  if (focused) stepBack();
+  const D = walkD();
+  targetTh = (Math.round((targetTh - D) / STEP) - d) * STEP + D;
+  glide = null;
+}
+document.getElementById("prevBtn").onclick = () => snapStep(-1);
+document.getElementById("nextBtn").onclick = () => snapStep(1);
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape"){
+    if (drawer.classList.contains("open")) closeDrawer();
+    else if (focused) stepBack();
+  }
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") snapStep(1);
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") snapStep(-1);
+});
+
+/* UI: Print Page, List, Bag */
+const nav = document.getElementById("nav");
+const gui = document.getElementById("gui");
+const page = document.getElementById("page");
+const list = document.getElementById("list");
+const drawer = document.getElementById("drawer");
+let curIdx = 0, qty = 1, selPaper = "Art Paper", selSize = '11.7 × 16.5" (A3)', selSig = "Unsigned", selFrame = "Unframed";
+const bag = [];
+
+const makeChips = (id, items, getVal, setVal, lblId) => {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  items.forEach((it) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (getVal() === it ? " on" : "");
+    b.textContent = it;
+    b.onclick = () => {
+      setVal(it);
+      document.getElementById(lblId).textContent = it;
+      [...el.children].forEach(c => c.classList.toggle("on", c.textContent === it));
+    };
+    el.appendChild(b);
+  });
+};
+
+function renderPage(i){
+  curIdx = i; lastPrintIdx = i; qty = 1;
+  const p = PRINTS[i];
+  document.getElementById("pTitle").textContent = p.title;
+  document.getElementById("pArtist").textContent = p.artist;
+  document.getElementById("pDesc").textContent = `${p.desc}, painted in soft candlelit Victorian tones. Printed on archival paper with a soft matte finish.`;
+  document.getElementById("pPrice").textContent = `$ ${p.price.toFixed(2)}`;
+  document.getElementById("qtyVal").textContent = "1";
+  applyDomCrop(document.getElementById("pageArt"), i);
+
+  makeChips("paperChips", ["Art Paper","Fine Art Paper","Recycled Paper"], () => selPaper, v => selPaper = v, "lblPaper");
+  makeChips("sizeChips", ['11.7 × 16.5" (A3)','16.5 × 23.4" (A2)','23.4 × 33.1" (A1)','33.1 × 46.8" (A0)'], () => selSize, v => selSize = v, "lblSize");
+  makeChips("sigChips", ["Unsigned","Signed and Numbered"], () => selSig, v => selSig = v, "lblSig");
+
+  const fc = document.getElementById("frameChips");
+  fc.innerHTML = "";
+  [["Unframed","none"],["Classic Frame","0 0 0 4px #C99A63"],["Framed Canvas","0 0 0 5px #1d1b24"]].forEach(([name, sh]) => {
+    const b = document.createElement("button");
+    b.className = "frame-chip" + (selFrame === name ? " on" : "");
+    b.innerHTML = `<div class="frame-thumb" style="box-shadow:${sh}"></div><span>${name}</span>`;
+    applyDomCrop(b.firstChild, i);
+    b.onclick = () => {
+      selFrame = name;
+      document.getElementById("lblFrame").textContent = name;
+      [...fc.children].forEach(c => c.classList.remove("on"));
+      b.classList.add("on");
+    };
+    fc.appendChild(b);
+  });
+
+  const cr = document.getElementById("collRow");
+  cr.innerHTML = "";
+  for (let k = 0; k < 4; k++){
+    const idx = (i + k) % 9;
+    cr.appendChild(makeCard(idx));
+  }
+}
+
+function makeCard(idx){
+  const p = PRINTS[idx];
+  const d = document.createElement("button");
+  d.className = "card";
+  d.innerHTML = `<div class="card-art"></div><div class="card-title">${p.title}</div><div class="card-artist">${p.artist}</div><div class="card-price">$ ${p.price.toFixed(2)}</div>`;
+  d.onclick = () => openPrint(idx);
+  requestAnimationFrame(() => applyDomCrop(d.firstChild, idx));
+  return d;
+}
+
+function openPrint(i){
+  renderPage(i);
+  list.classList.remove("open");
+  page.classList.add("open");
+  page.scrollTop = 0;
+  gui.classList.add("hidden");
+  nav.classList.add("solid");
+  document.getElementById("pill").classList.remove("show");
+  ["pageMeta","pageRight","pageColl"].forEach(id => document.getElementById(id).classList.remove("show"));
+  setTimeout(() => {
+    ["pageMeta","pageRight","pageColl"].forEach(id => document.getElementById(id).classList.add("show"));
+  }, reduced() ? 0 : 1000);
+}
+
+function openList(){
+  page.classList.remove("open");
+  list.classList.add("open");
+  gui.classList.add("hidden");
+  nav.classList.add("solid");
+  document.getElementById("togGallery").classList.remove("active");
+  document.getElementById("togList").classList.add("active");
+  const lg = document.getElementById("listGrid");
+  if (!lg.children.length) PRINTS.forEach((_, i) => lg.appendChild(makeCard(i)));
+}
+
+function backToGallery(){
+  page.classList.remove("open");
+  list.classList.remove("open");
+  gui.classList.remove("hidden");
+  nav.classList.remove("solid");
+  document.getElementById("togGallery").classList.add("active");
+  document.getElementById("togList").classList.remove("active");
+}
+
+function renderBag(){
+  const items = document.getElementById("drawerItems");
+  const badge = document.getElementById("bagBadge");
+  const totalQty = bag.reduce((s, x) => s + x.qty, 0);
+  badge.textContent = String(totalQty);
+  badge.classList.toggle("show", totalQty > 0);
+  if (!bag.length){
+    items.innerHTML = `<div class="bag-empty">YOUR BAG IS EMPTY</div>`;
+    document.getElementById("bagSub").textContent = "$ 0.00";
+    return;
+  }
+  items.innerHTML = "";
+  let sum = 0;
+  bag.forEach((it, idx) => {
+    const p = PRINTS[it.index];
+    sum += p.price * it.qty;
+    const row = document.createElement("div");
+    row.className = "bag-row";
+    row.innerHTML = `<div class="bag-thumb"></div><div class="bag-meta"><div class="bag-title">${p.title}</div><div class="bag-artist">${p.artist}</div><div class="bag-size">${it.size}</div><div class="bag-ctrl"><span>Qty ${it.qty}</span><button data-rm="${idx}">Remove</button></div></div>`;
+    items.appendChild(row);
+    requestAnimationFrame(() => applyDomCrop(row.firstChild, it.index));
+    row.querySelector("[data-rm]").onclick = () => { bag.splice(idx, 1); renderBag(); };
+  });
+  document.getElementById("bagSub").textContent = `$ ${sum.toFixed(2)}`;
+}
+const openDrawer = () => { renderBag(); drawer.classList.add("open"); };
+const closeDrawer = () => drawer.classList.remove("open");
+
+document.getElementById("qtyMinus").onclick = () => { qty = Math.max(1, qty - 1); document.getElementById("qtyVal").textContent = String(qty); };
+document.getElementById("qtyPlus").onclick = () => { qty = Math.min(9, qty + 1); document.getElementById("qtyVal").textContent = String(qty); };
+document.getElementById("addBtn").onclick = () => {
+  const existing = bag.find(x => x.index === curIdx && x.size === selSize);
+  if (existing) existing.qty += qty;
+  else bag.push({ index: curIdx, size: selSize, qty });
+  openDrawer();
+};
+document.getElementById("bagBtn").onclick = openDrawer;
+document.getElementById("closeDrawer").onclick = closeDrawer;
+document.getElementById("togGallery").onclick = backToGallery;
+document.getElementById("togList").onclick = openList;
+document.getElementById("enterBtn").onclick = openList;
+document.getElementById("navShop").onclick = openList;
+document.getElementById("navIndex").onclick = backToGallery;
+document.getElementById("logoBtn").onclick = backToGallery;
+
+document.querySelectorAll(".acc-head").forEach((h) => {
+  h.onclick = () => {
+    const item = h.parentElement;
+    const body = item.querySelector(".acc-body");
+    item.classList.toggle("open");
+    body.style.maxHeight = item.classList.contains("open") ? body.scrollHeight + "px" : "0px";
+  };
+});
+
+function positionEnterLink(){
+  const link = document.getElementById("enterBtn");
+  const head = document.getElementById("headline");
+  if (isSmall()){ link.style.left = ""; return; }
+  const r = head.getBoundingClientRect();
+  link.style.left = `${r.width * 0.86 + 26}px`;
+}
+
+function onResize(){
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.fov = window.innerWidth >= window.innerHeight ? 56 : 70;
+  camera.updateProjectionMatrix();
+  positionEnterLink();
+  if (page.classList.contains("open")) applyDomCrop(document.getElementById("pageArt"), curIdx);
+}
+window.addEventListener("resize", onResize);
+
+let started = false;
+function startEntrance(){
+  if (started) return;
+  started = true;
+  document.getElementById("veil").classList.add("gone");
+  document.body.classList.add("entered");
+  positionEnterLink();
+  if (!reduced()){
+    intro = { start: performance.now(), fromTh: walkD() + 0.16, toTh: walkD(), fromR: walkPose().r - 0.35, toR: walkPose().r };
+  } else {
+    pose = { th: walkD(), ...walkPose() };
+  }
+}
+
+loader.load(SHEET_URL, (tex) => {
+  buildGallery(tex);
+  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(startEntrance);
+}, undefined, startEntrance);
+setTimeout(startEntrance, 4000);
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+
+  if (intro){
+    const t = Math.min(1, (now - intro.start) / 1400);
+    const e = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    pose.th = intro.fromTh + (intro.toTh - intro.fromTh) * e;
+    pose.r = intro.fromR + (intro.toR - intro.fromR) * e;
+    if (t >= 1) intro = null;
+  } else if (glide){
+    const t = Math.min(1, (now - glide.start) / glide.dur);
+    const eTh = 1 - Math.pow(1 - t, 4);
+    const eYaw = 1 - Math.pow(1 - t, 2);
+    const eC = 1 - Math.pow(1 - t, 3);
+    pose.th = glide.from.th + (glide.to.th - glide.from.th) * eTh;
+    pose.yaw = glide.from.yaw + (glide.to.yaw - glide.from.yaw) * eYaw;
+    pose.r = glide.from.r + (glide.to.r - glide.from.r) * eC;
+    pose.y = glide.from.y + (glide.to.y - glide.from.y) * eC;
+    pose.pitch = glide.from.pitch + (glide.to.pitch - glide.from.pitch) * eC;
+    if (t >= 1) glide = null;
+  } else {
+    if (reduced()) pose.th = targetTh;
+    else pose.th += (targetTh - pose.th) * (1 - Math.exp(-dt / 0.36));
+  }
+
+  applyCamera();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
