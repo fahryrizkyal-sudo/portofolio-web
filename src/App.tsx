@@ -1,3 +1,4 @@
+import VideoBackground from "./VideoBackground";
 import {
   motion,
   AnimatePresence,
@@ -653,7 +654,7 @@ function PortfolioContent() {
       `}</style>
 
       <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", zIndex: -10, pointerEvents: "none" }}>
-        <ShaderBackground className="absolute inset-0" />
+        <VideoBackground/>
       </div>
 
       <GlassNav active={active} onGo={go} />
