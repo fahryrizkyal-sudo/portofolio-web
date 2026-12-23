@@ -506,7 +506,6 @@ function makeLabelTex(p){
 
 const loader = new THREE.TextureLoader();
 loader.setCrossOrigin("anonymous");
-let loaded = false;
 
 function buildGallery(sheetTex){
   const labelTextures = PRINTS.map(makeLabelTex);
@@ -576,7 +575,6 @@ pose.r -= 0.35;
 let targetTh = walkD();
 let glide = null;
 let focused = null;
-let lastPrintIdx = 0;
 let intro = null;
 
 function applyCamera(){
@@ -659,7 +657,6 @@ window.addEventListener("pointerup", (e) => {
         openPrint(obj.userData.index);
       } else {
         focused = obj;
-        lastPrintIdx = obj.userData.index;
         let a = obj.userData.angle;
         while (a - pose.th > Math.PI) a -= Math.PI * 2;
         while (a - pose.th < -Math.PI) a += Math.PI * 2;
@@ -723,7 +720,7 @@ const makeChips = (id, items, getVal, setVal, lblId) => {
 };
 
 function renderPage(i){
-  curIdx = i; lastPrintIdx = i; qty = 1;
+  curIdx = i; qty = 1;
   const p = PRINTS[i];
   document.getElementById("pTitle").textContent = p.title;
   document.getElementById("pArtist").textContent = p.artist;
