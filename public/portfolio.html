@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Lanterns — Haunted Hall</title>
+<title>Fahry Rizky — Portofolio Hall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
@@ -21,9 +21,6 @@
   --ink-60:rgba(242,236,226,.6);
   --ink-35:rgba(242,236,226,.35);
   --ink-15:rgba(242,236,226,.15);
-  --chip-on:#F3B562;
-  --chip-ink:#1F1D24;
-  --drawer:#34303D;
   --page:#231F29;
   --band:#2A2631;
   --mat:#B8893E;
@@ -44,21 +41,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--wall);color:var(
 button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
 
-/* Nav */
-.nav{position:fixed;top:0;left:0;right:0;height:calc(58 * var(--u));display:flex;align-items:center;padding:0 calc(27 * var(--u));z-index:30;transition:background .3s ease,border-color .3s ease;border-bottom:1px solid transparent}
+/* Nav — hanya Back dan Search */
+.nav{position:fixed;top:0;left:0;right:0;height:calc(64 * var(--u));display:flex;align-items:center;justify-content:space-between;padding:0 calc(27 * var(--u));z-index:30;transition:background .3s ease,border-color .3s ease;border-bottom:1px solid transparent}
 .nav.solid{background:var(--page);border-bottom-color:var(--ink-15)}
-.logo{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:max(11px,calc(21 * var(--u)));letter-spacing:-.01em;margin-right:calc(36 * var(--u))}
-.nav-links{display:flex;align-items:center;gap:calc(22 * var(--u))}
-.nav-links button,.nav-links a{font-family:"Newsreader",Georgia,serif;font-size:max(11px,calc(13.5 * var(--u)));opacity:.85;min-height:24px;display:inline-flex;align-items:center;transition:opacity .2s}
-.nav-links button:hover,.nav-links a:hover{opacity:1}
-.nav-right{margin-left:auto;display:flex;align-items:center;gap:calc(14 * var(--u))}
-.search-pill{width:calc(159 * var(--u));height:calc(27 * var(--u));border:1px solid var(--ink-35);border-radius:99px;padding:0 calc(6 * var(--u)) 0 calc(11 * var(--u));display:flex;align-items:center;gap:calc(6 * var(--u));font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(12 * var(--u)));color:var(--ink-60)}
-.search-pill kbd{margin-left:auto;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(9 * var(--u)));border:1px solid var(--ink-15);border-radius:4px;padding:1px 4px;color:var(--ink-35)}
-.curr-pill{height:calc(27 * var(--u));border:1px solid var(--ink-35);border-radius:99px;padding:0 calc(10 * var(--u));display:inline-flex;align-items:center;gap:6px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10.5 * var(--u)))}
-.icon-btn{position:relative;width:max(24px,calc(26 * var(--u)));height:max(24px,calc(26 * var(--u)));display:inline-flex;align-items:center;justify-content:center}
-.icon-btn svg{width:calc(18 * var(--u));height:calc(18 * var(--u));stroke:var(--ink);fill:none;stroke-width:1.6}
-.bag-badge{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;border-radius:99px;background:var(--ink);color:var(--pill-ink);font-family:"DM Mono",ui-monospace,monospace;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
-.bag-badge.show{display:flex}
+.back-btn{display:inline-flex;align-items:center;gap:8px;height:max(32px,calc(34 * var(--u)));padding:0 calc(16 * var(--u));border:1px solid var(--ink-35);border-radius:99px;background:rgba(35,31,41,.45);backdrop-filter:blur(10px);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--u)));letter-spacing:.08em;transition:background .2s,color .2s,border-color .2s}
+.back-btn:hover{background:var(--ink);color:var(--pill-ink);border-color:var(--ink)}
+.search-wrap{position:relative}
+.search-pill{width:calc(210 * var(--u));min-width:150px;height:max(32px,calc(34 * var(--u)));border:1px solid var(--ink-35);border-radius:99px;background:rgba(35,31,41,.45);backdrop-filter:blur(10px);padding:0 calc(10 * var(--u)) 0 calc(14 * var(--u));display:flex;align-items:center;gap:8px}
+.search-pill svg{width:14px;height:14px;stroke:var(--ink-60);fill:none;stroke-width:1.8;flex:none}
+.search-input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11.5 * var(--u)))}
+.search-input::placeholder{color:var(--ink-60)}
+.search-pill kbd{font-family:"DM Mono",ui-monospace,monospace;font-size:max(10px,calc(9 * var(--u)));border:1px solid var(--ink-15);border-radius:4px;padding:1px 5px;color:var(--ink-60)}
+.search-results{position:absolute;top:calc(100% + 8px);right:0;width:min(320px,calc(100vw - 32px));max-height:320px;overflow-y:auto;background:var(--page);border:1px solid var(--ink-35);border-radius:14px;padding:6px;display:none;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.search-results.open{display:block}
+.search-item{width:100%;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;text-align:left;transition:background .15s}
+.search-item:hover{background:rgba(242,236,226,.08)}
+.search-thumb{width:38px;height:48px;border-radius:4px;object-fit:cover;flex:none;background:#1a1720}
+.search-meta{min-width:0}
+.search-title{font-family:"Newsreader",Georgia,serif;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-sub{font-family:"DM Mono",ui-monospace,monospace;font-size:11px;color:var(--ink-60)}
+.search-empty{padding:14px;text-align:center;font-family:"DM Mono",ui-monospace,monospace;font-size:11px;color:var(--ink-60)}
 
 /* Gallery */
 #gallery{position:fixed;inset:0;touch-action:none;cursor:grab}
@@ -85,129 +87,77 @@ a{color:inherit;text-decoration:none}
 .mask>span{display:inline-block}
 .kicker{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11.5 * var(--u)));letter-spacing:.14em;width:max-content;margin:0 0 calc(10 * var(--u)) calc(3 * var(--u));color:var(--ink-60)}
 .headline-wrap{position:relative;display:inline-flex;align-items:flex-end}
-.headline{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(170 * var(--u));line-height:.82;letter-spacing:.005em;white-space:nowrap;transform:scaleX(.855);transform-origin:bottom left}
+.headline{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(150 * var(--u));line-height:.82;letter-spacing:.005em;white-space:nowrap;transform:scaleX(.855);transform-origin:bottom left}
 .enter-link{position:absolute;bottom:0;margin-bottom:calc(9 * var(--u));font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--u)));letter-spacing:.12em;border-bottom:1px solid var(--ink);padding-bottom:calc(2 * var(--u));min-height:24px;white-space:nowrap;display:inline-flex;align-items:flex-end}
 
 @keyframes riseUp{from{transform:translateY(105%)}to{transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .entered .anim-rise{animation:riseUp 1s cubic-bezier(.2,.7,.2,1) backwards}
-.entered .anim-fade{animation:fadeIn 1s cubic-bezier(.2,.7,.2,1) backwards}
 
 /* Floating Pill */
 #pill{position:fixed;z-index:22;pointer-events:none;background:var(--pill);color:var(--pill-ink);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--u)));letter-spacing:.14em;padding:calc(7 * var(--u)) calc(13 * var(--u));border-radius:99px;transform:translate(-50%,-50%);opacity:0;transition:opacity .12s ease;white-space:nowrap}
 #pill.show{opacity:1}
 
-/* Print Page */
+/* Project Detail Page */
 #page{position:fixed;inset:0;z-index:15;background:var(--page);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 #page.open{opacity:1;visibility:visible}
-.page-grid{padding-top:calc(96 * var(--w));display:grid;grid-template-columns:calc(712 * var(--w)) calc(638 * var(--w))}
-.page-left .sticky{position:sticky;top:calc(96 * var(--w));padding-left:calc(184 * var(--w));width:calc(544 * var(--w))}
-.product-art{width:calc(360 * var(--w));aspect-ratio:3/4.08;background-color:#1a1720;box-shadow:0 0 0 calc(10 * var(--w)) var(--mat),0 calc(2 * var(--w)) calc(10 * var(--w)) calc(10 * var(--w)) rgba(0,0,0,.18)}
-.meta-row{width:calc(360 * var(--w));margin-top:calc(34 * var(--w));display:flex;align-items:center;justify-content:space-between;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));color:var(--ink-60)}
-.page-right{padding-right:calc(48 * var(--w))}
-.p-title{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(46 * var(--w));text-transform:uppercase;line-height:1}
-.p-artist{margin:calc(6 * var(--w)) 0 0;font-style:italic;font-size:calc(19 * var(--w))}
-.p-desc{margin:calc(18 * var(--w)) 0 0;font-size:max(11px,calc(14.5 * var(--w)));line-height:1.55;color:var(--ink-60);max-width:calc(560 * var(--w))}
-.p-price{margin:calc(20 * var(--w)) 0 0;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(15 * var(--w)))}
-.p-tax{margin:calc(6 * var(--w)) 0 0;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--w)));color:var(--ink-60)}
-.opt-group{margin-top:calc(21 * var(--w))}
-.opt-label{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--w)));text-transform:uppercase;letter-spacing:.1em;margin-bottom:calc(8 * var(--w))}
-.opt-label span{color:var(--ink-60);text-transform:none;margin-left:6px}
-.chips{display:flex;flex-wrap:wrap;gap:calc(13 * var(--w))}
-.chip{height:max(28px,calc(32 * var(--w)));padding:0 calc(14 * var(--w));border:1px solid var(--ink-35);font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10.5 * var(--w)));display:inline-flex;align-items:center;justify-content:center}
-.chip.on{background:var(--chip-on);color:var(--chip-ink);border-color:var(--chip-on)}
-.frame-chip{width:calc(121 * var(--w));height:calc(126 * var(--w));border:1px solid var(--ink-15);background:rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(10 * var(--w)));color:var(--ink)}
-.frame-chip.on{border-color:var(--chip-on);background:rgba(243,181,98,.25)}
-.frame-thumb{width:calc(38 * var(--w));aspect-ratio:3/4}
-.buy-row{margin-top:calc(42 * var(--w));display:flex;gap:calc(26 * var(--w))}
-.qty{width:calc(100 * var(--w));height:calc(50 * var(--w));border:1px solid var(--ink-35);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(13 * var(--w)))}
-.qty button{width:max(24px,calc(24 * var(--w)));height:max(24px,calc(24 * var(--w)));display:inline-flex;align-items:center;justify-content:center}
-.add-btn{flex:1;height:calc(50 * var(--w));background:var(--accent);color:var(--accent-ink);font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:calc(16 * var(--w));letter-spacing:.12em;transition:background .2s}
-.add-btn:hover{background:var(--add-hover)}
-.accordions{margin-top:calc(36 * var(--w))}
-.acc-item{border-top:1px solid var(--ink-35)}
-.acc-item:last-child{border-bottom:1px solid var(--ink-35)}
-.acc-head{width:100%;min-height:max(32px,calc(40 * var(--w)));display:flex;align-items:center;justify-content:space-between;font-size:max(11px,calc(15 * var(--w)));text-align:left}
-.acc-plus{font-family:"DM Mono",ui-monospace,monospace;transition:transform .25s ease}
-.acc-item.open .acc-plus{transform:rotate(45deg)}
-.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--ink-60);font-size:max(11px,calc(13.5 * var(--w)));line-height:1.55}
-.acc-body p{margin:0 0 calc(14 * var(--w))}
-.fade-delayed{opacity:0;transition:opacity .15s ease}
-.fade-delayed.show{opacity:1}
+.page-grid{padding:calc(104 * var(--w)) calc(48 * var(--w)) 0;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:calc(56 * var(--w));align-items:start}
+.product-art{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#1a1720;box-shadow:0 0 0 calc(10 * var(--w)) var(--mat),0 20px 50px rgba(0,0,0,.35)}
+.p-kicker{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));letter-spacing:.14em;text-transform:uppercase;color:var(--ink-60);margin:0 0 10px}
+.p-title{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:clamp(32px,calc(48 * var(--w)),56px);text-transform:uppercase;line-height:1.05}
+.p-desc{margin:20px 0 0;font-size:max(15px,calc(17 * var(--w)));line-height:1.65;color:var(--ink-60);max-width:600px}
+.p-links{margin-top:28px;display:flex;flex-direction:column;gap:12px;max-width:460px}
+.p-link{display:inline-flex;align-items:center;justify-content:space-between;padding:14px 20px;border:1px solid var(--ink-35);border-radius:10px;font-family:"DM Mono",ui-monospace,monospace;font-size:13px;transition:background .2s,color .2s,border-color .2s}
+.p-link:hover{background:var(--ink);color:var(--pill-ink);border-color:var(--ink)}
+.p-actions{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.btn-solid{padding:14px 26px;background:var(--accent);color:var(--accent-ink);font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:15px;letter-spacing:.1em;border-radius:4px;transition:background .2s}
+.btn-solid:hover{background:var(--add-hover)}
+.btn-outline{padding:14px 26px;border:1px solid var(--ink-35);color:var(--ink);font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:15px;letter-spacing:.1em;border-radius:4px;transition:border-color .2s}
+.btn-outline:hover{border-color:var(--ink)}
 
 /* Collection Band */
-.coll-band{margin-top:calc(70 * var(--w));background:var(--band);padding:calc(36 * var(--w)) calc(48 * var(--w)) calc(80 * var(--w))}
-.coll-title{margin:0 0 calc(28 * var(--w));font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(38 * var(--w))}
-.coll-row{display:flex;gap:calc(87 * var(--w));flex-wrap:wrap}
-.card{width:calc(168 * var(--w));cursor:pointer;text-align:left}
-.card-art{width:100%;aspect-ratio:3/4;box-shadow:0 0 0 calc(7 * var(--w)) var(--mat);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
-.card:hover .card-art{transform:translateY(calc(-4 * var(--w)))}
-.card-title{margin-top:calc(16 * var(--w));font-weight:500;font-size:max(11px,calc(14 * var(--w)))}
-.card-artist{font-style:italic;font-size:max(11px,calc(13.5 * var(--w)));color:var(--ink-60)}
-.card-price{margin-top:4px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)))}
+.coll-band{margin-top:72px;background:var(--band);padding:42px calc(48 * var(--w)) 80px}
+.coll-inner{max-width:1280px;margin:0 auto}
+.coll-title{margin:0 0 28px;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:34px}
+.coll-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px}
+.card{cursor:pointer;text-align:left;width:100%}
+.card-art{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#1a1720;box-shadow:0 0 0 6px var(--mat);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.card:hover .card-art{transform:translateY(-4px)}
+.card-title{margin-top:14px;font-weight:500;font-size:15px}
+.card-artist{font-style:italic;font-size:13px;color:var(--ink-60);margin-top:2px}
 
 /* List View */
-#list{position:fixed;inset:0;z-index:14;background:var(--page);overflow-y:auto;padding:calc(110 * var(--w)) calc(48 * var(--w)) calc(80 * var(--w));opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+#list{position:fixed;inset:0;z-index:14;background:var(--page);overflow-y:auto;padding:104px calc(48 * var(--w)) 80px;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 #list.open{opacity:1;visibility:visible}
-#list h2{margin:0 0 calc(36 * var(--w));font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(38 * var(--w))}
-.list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(200 * var(--w)),1fr));gap:calc(46 * var(--w)) calc(36 * var(--w))}
-
-/* Bag Drawer */
-aside.drawer{position:fixed;top:0;right:0;bottom:0;width:calc(387 * var(--w));z-index:40;background:var(--drawer);padding:calc(28 * var(--w)) calc(28 * var(--w)) calc(28 * var(--w)) calc(32 * var(--w));display:flex;flex-direction:column;transform:translateX(101%);transition:transform .45s cubic-bezier(.1,.85,.2,1)}
-aside.drawer.open{transform:translateX(0)}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:calc(24 * var(--w))}
-.drawer-head h3{margin:0;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:calc(26 * var(--w))}
-.drawer-items{flex:1;overflow-y:auto}
-.bag-empty{margin-top:calc(120 * var(--w));text-align:center;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));color:var(--ink-60);letter-spacing:.12em}
-.bag-row{display:flex;gap:calc(14 * var(--w));padding:calc(12 * var(--w)) 0;border-bottom:1px solid var(--ink-15);animation:fadeIn .3s ease}
-.bag-thumb{width:calc(66 * var(--w));aspect-ratio:3/4;flex:none;box-shadow:0 0 0 3px var(--mat)}
-.bag-meta{flex:1;min-width:0}
-.bag-title{font-size:max(11px,calc(14 * var(--w)));font-weight:500}
-.bag-artist{font-style:italic;font-size:max(11px,calc(13 * var(--w)));color:var(--ink-60)}
-.bag-size{font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)));color:var(--ink-60);margin-top:4px}
-.bag-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(11 * var(--w)))}
-.drawer-foot{border-top:1px solid var(--ink-35);padding-top:calc(16 * var(--w))}
-.sub-row{display:flex;justify-content:space-between;margin-bottom:calc(14 * var(--w));font-family:"DM Mono",ui-monospace,monospace;font-size:max(11px,calc(13 * var(--w)))}
-.checkout-btn{width:100%;height:calc(50 * var(--w));background:var(--accent);color:var(--accent-ink);font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:calc(17 * var(--w));letter-spacing:.12em}
+#list h2{margin:0 0 36px;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:clamp(28px,4vw,42px)}
+.list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:36px 28px;max-width:1280px;margin:0 auto}
 
 /* Small Screen Layout */
 @media (max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px){
-  .nav{height:52px;padding:0 16px}
-  .logo{font-size:19px}
-  .nav-links,.search-pill,.curr-pill,.hide-sm{display:none}
-  .hint{top:62px;bottom:auto;left:16px;right:16px;text-align:left;font-size:11px}
+  .nav{height:58px;padding:0 16px}
+  .search-pill{width:165px;min-width:0}
+  .search-pill kbd{display:none}
+  .hint{top:72px;bottom:auto;left:16px;right:16px;text-align:left;font-size:11px}
   .caption{left:14px;bottom:100px}
   .kicker{font-size:11px}
   .headline-wrap{flex-direction:column;align-items:flex-start}
-  .headline{font-size:min(23.5vw,19vh);line-height:.84;white-space:normal;transform:none}
+  .headline{font-size:min(18vw,14vh);line-height:.88;white-space:normal;transform:none}
   .enter-link{position:static;margin:12px 0 0}
   .arrows{left:16px;top:auto;bottom:24px;flex-direction:row}
   .arrow-btn{width:44px;height:44px}
   .toggle{right:16px;bottom:30px}
   .toggle button{height:26px}
-  .page-grid{display:block;padding:64px 20px 0;max-width:680px;margin:0 auto}
-  .page-left .sticky{position:static;padding:0;width:100%}
-  .product-art{width:100%;max-width:420px;margin:0 auto;box-shadow:0 0 0 8px var(--mat)}
-  .meta-row{width:100%;max-width:420px;margin:20px auto}
-  .page-right{padding:24px 0 0}
-  .p-title{font-size:36px}
-  .p-artist{font-size:18px}
-  .chips{gap:8px}
-  .chip{height:36px;font-size:11px}
-  .frame-chip{width:min(calc((100vw - 60px) / 3),190px);height:118px}
-  .coll-band{padding:30px 0 60px max(20px,calc((100vw - 640px) / 2))}
-  .coll-row{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-right:20px}
-  .card{width:150px;flex:none;scroll-snap-align:start}
-  #list{padding:80px 20px 60px}
-  .list-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
-  aside.drawer{width:min(88vw,380px);padding:22px 20px}
+  .page-grid{grid-template-columns:1fr;padding:84px 20px 0;gap:28px}
+  .product-art{max-width:340px;margin:0 auto}
+  .coll-band{padding:32px 20px 60px}
+  #list{padding:84px 20px 60px}
+  .list-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
 }
 @media (max-height:500px) and (orientation:landscape){
-  .headline{font-size:min(13vw,26vh);white-space:nowrap}
+  .headline{font-size:min(12vw,24vh);white-space:nowrap}
   .caption{bottom:18px}
   .hint{display:none}
   .arrows{left:auto;right:16px;bottom:20px}
-  .toggle{top:60px;bottom:auto;right:16px}
+  .toggle{top:70px;bottom:auto;right:16px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -216,21 +166,15 @@ aside.drawer.open{transform:translateX(0)}
 </head>
 <body>
 <header class="nav" id="nav">
-  <button class="logo" id="logoBtn">Lanterns</button>
-  <nav class="nav-links">
-    <button id="navIndex">Index</button>
-    <button id="navShop">Shop</button>
-    <a href="/">Home</a>
-  </nav>
-  <div class="nav-right">
-    <div class="search-pill"><span>Search…</span><kbd>⌘K</kbd></div>
-    <div class="curr-pill">USD ▾</div>
-    <button class="icon-btn hide-sm" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg></button>
-    <button class="icon-btn hide-sm" aria-label="Saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>
-    <button class="icon-btn" id="bagBtn" aria-label="Bag">
-      <svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-      <span class="bag-badge" id="bagBadge">0</span>
-    </button>
+  <a href="/" class="back-btn" id="backHomeBtn">← Back to Home</a>
+
+  <div class="search-wrap">
+    <div class="search-pill">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" class="search-input" type="text" placeholder="Search…" autocomplete="off" />
+      <kbd>⌘K</kbd>
+    </div>
+    <div class="search-results" id="searchResults"></div>
   </div>
 </header>
 
@@ -244,7 +188,7 @@ aside.drawer.open{transform:translateX(0)}
   </div>
   <div class="hint" id="hint">
     <span class="mask"><span class="anim-rise" style="animation-delay:250ms">Scroll or drag to walk round</span></span>
-    <span class="mask"><span class="anim-rise" style="animation-delay:310ms">Click a painting to look closer</span></span>
+    <span class="mask"><span class="anim-rise" style="animation-delay:310ms">Click a project to look closer</span></span>
   </div>
   <div class="toggle">
     <button id="togGallery" class="active">GALLERY</button>
@@ -253,126 +197,131 @@ aside.drawer.open{transform:translateX(0)}
   <div class="caption">
     <div class="kicker"><span class="mask"><span class="anim-rise" style="animation-delay:370ms">YOU ARE WALKING PAST</span></span></div>
     <div class="headline-wrap">
-      <h1 class="headline" id="headline"><span class="mask"><span class="anim-rise" style="animation-delay:430ms">HAUNTED HALL</span></span></h1>
+      <h1 class="headline" id="headline"><span class="mask"><span class="anim-rise" style="animation-delay:430ms">PORTOFOLIO HALL</span></span></h1>
       <button class="enter-link" id="enterBtn"><span class="mask"><span class="anim-rise" style="animation-delay:490ms">ENTER THE COLLECTION →</span></span></button>
     </div>
   </div>
 </div>
 
-<div id="pill">OPEN THE PRINT</div>
+<div id="pill">OPEN PROJECT</div>
 
 <section id="page">
   <div class="page-grid">
-    <div class="page-left">
-      <div class="sticky">
-        <div class="product-art" id="pageArt"></div>
-        <div class="meta-row fade-delayed" id="pageMeta"><span>1/1</span><span>View in room</span><span>Save</span></div>
-      </div>
+    <div>
+      <img class="product-art" id="pageArt" alt="" />
     </div>
-    <div class="page-right fade-delayed" id="pageRight">
+    <div>
+      <p class="p-kicker" id="pMeta"></p>
       <h2 class="p-title" id="pTitle"></h2>
-      <p class="p-artist" id="pArtist"></p>
       <p class="p-desc" id="pDesc"></p>
-      <p class="p-price" id="pPrice"></p>
-      <p class="p-tax">Prices include VAT. Shipping calculated at checkout.</p>
-
-      <div class="opt-group">
-        <div class="opt-label">Paper <span id="lblPaper">Art Paper</span></div>
-        <div class="chips" id="paperChips"></div>
-      </div>
-      <div class="opt-group">
-        <div class="opt-label">Size <span id="lblSize">11.7 × 16.5" (A3)</span></div>
-        <div class="chips" id="sizeChips"></div>
-      </div>
-      <div class="opt-group">
-        <div class="opt-label">Signature <span id="lblSig">Unsigned</span></div>
-        <div class="chips" id="sigChips"></div>
-      </div>
-      <div class="opt-group">
-        <div class="opt-label">Frame <span id="lblFrame">Unframed</span></div>
-        <div class="chips" id="frameChips"></div>
-      </div>
-
-      <div class="buy-row">
-        <div class="qty"><button id="qtyMinus">−</button><span id="qtyVal">1</span><button id="qtyPlus">+</button></div>
-        <button class="add-btn" id="addBtn">ADD TO BAG</button>
-      </div>
-
-      <div class="accordions">
-        <div class="acc-item">
-          <button class="acc-head">Paper &amp; Sizes <span class="acc-plus">+</span></button>
-          <div class="acc-body"><p>Art Paper is a smooth 200 gsm matte stock. Fine Art Paper is a 310 gsm cotton rag with a soft texture. Recycled Paper is 100% post-consumer fibre.</p></div>
-        </div>
-        <div class="acc-item">
-          <button class="acc-head">Delivery Info <span class="acc-plus">+</span></button>
-          <div class="acc-body"><p>Prints are made to order and ship rolled in a tube within 3–5 working days. Framed pieces ship flat within 7–10 working days.</p></div>
-        </div>
-        <div class="acc-item">
-          <button class="acc-head">Returns Policy <span class="acc-plus">+</span></button>
-          <div class="acc-body"><p>Unframed prints can be returned within 30 days in their original tube. Signed editions are final sale.</p></div>
-        </div>
+      <div class="p-links" id="pLinks"></div>
+      <div class="p-actions">
+        <button class="btn-solid" id="btnBackGallery">← BACK TO GALLERY</button>
+        <button class="btn-outline" id="btnAllList">VIEW ALL PROJECTS</button>
       </div>
     </div>
   </div>
-  <div class="coll-band fade-delayed" id="pageColl">
-    <h3 class="coll-title">GET THE COLLECTION</h3>
-    <div class="coll-row" id="collRow"></div>
+  <div class="coll-band">
+    <div class="coll-inner">
+      <h3 class="coll-title">MORE PROJECTS</h3>
+      <div class="coll-row" id="collRow"></div>
+    </div>
   </div>
 </section>
 
 <section id="list">
-  <h2>HAUNTED HALL — ALL PRINTS</h2>
-  <div class="list-grid" id="listGrid"></div>
+  <div style="max-width:1280px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:32px">
+      <h2 style="margin:0">PORTOFOLIO HALL — ALL PROJECTS</h2>
+      <button class="btn-outline" id="listBackBtn">← GALLERY VIEW</button>
+    </div>
+    <div class="list-grid" id="listGrid"></div>
+  </div>
 </section>
-
-<aside class="drawer" id="drawer">
-  <div class="drawer-head">
-    <h3>YOUR BAG</h3>
-    <button id="closeDrawer" style="font-size:24px">×</button>
-  </div>
-  <div class="drawer-items" id="drawerItems"></div>
-  <div class="drawer-foot">
-    <div class="sub-row"><span>Subtotal</span><span id="bagSub">$ 0.00</span></div>
-    <button class="checkout-btn">CHECKOUT →</button>
-  </div>
-</aside>
 
 <script type="module">
 import * as THREE from "three";
 
-const SHEET_URL = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_135004_ea641fdd-5fce-4f49-b21e-971e0612822f.png&w=1744&q=85";
-const SHEET_W = 1744, SHEET_H = 2336;
-const COLS = [[0,576],[588,1159],[1169,1743]];
-const ROWS = [[0,767],[778,1536],[1546,2335]];
-
-const PRINTS = [
-  { title:"Lantern Ghost", artist:"Edmund Greyle", year:2024, price:60, desc:"A little sheet ghost in a lace collar carrying a lantern" },
-  { title:"Lady in Lilac", artist:"Agatha Thorne", year:2024, price:65, desc:"A gentle ghost lady in a high-necked Victorian gown" },
-  { title:"The Swing", artist:"Percy Wick", year:2023, price:55, desc:"A sheet ghost on a garden swing among the roses" },
-  { title:"Mirror Guest", artist:"Hester Vane", year:2024, price:60, desc:"A shy ghost peeking out of a gilded oval mirror" },
-  { title:"Night Tea", artist:"Ottoline Marsh", year:2023, price:55, desc:"A ghost taking tea by candlelight" },
-  { title:"The Stairs", artist:"Silas Gloam", year:2024, price:60, desc:"Lantern-lit stairs with a tiny ghost at the top" },
-  { title:"Moon Visitor", artist:"Beatrix Hollow", year:2022, price:55, desc:"A ghost visitor resting by a moonlit window" },
-  { title:"Candle Hour", artist:"Ambrose Pell", year:2024, price:60, desc:"A candle-lit hallway and a small ghost holding a candle" },
-  { title:"Last Waltz", artist:"Clementine Ash", year:2023, price:65, desc:"Two ghosts waltzing beneath a chandelier" }
+const PROJECTS = [
+  {
+    title: "NEUPMI - Gummy for Insomnia",
+    tag: "2025 · Gold Medal I2ASPO",
+    image: "/project-1-new.png",
+    desc: "Gold Medalist (Functional Food Category) di I2ASPO 2025 UGM. Inovasi produk gummy ekstrak daun putri malu (Mimosa pudica L.) sebagai solusi intervensi insomnia.",
+    links: [
+      { url: "/image_4230f7.jpeg", label: "Lihat Poster (JPEG)" },
+      { url: "/Paper I2ASPO NEUPMI-2.docx.pdf", label: "Baca Paper (PDF)" },
+      { url: "https://drive.google.com/drive/folders/1SGcuhhhNZOEW9gwcaW7VtPQ4baNgumrF?usp=drive_link", label: "Dokumentasi Drive" }
+    ]
+  },
+  {
+    title: "Bijak Uangku Application",
+    tag: "2025 · App Design",
+    image: "/bijak-thumbnail.jpeg",
+    desc: "Bijak Uangku is a financial education application designed to help users understand and practice wise money management in their daily lives, encouraging more organized, mindful, and responsible financial habits.",
+    links: [
+      { url: "/Dokumentasi Aplikasi Bijak Uangku (1).pdf", label: "Dokumentasi Tampilan (PDF)" },
+      { url: "https://drive.google.com/drive/folders/1YeE79aud22nTaJ6P2JRQnCLdJy8tIPcS?usp=sharing", label: "File Aplikasi (Drive)" }
+    ]
+  },
+  {
+    title: "Mindrill Application",
+    tag: "2025 · App Design",
+    image: "/image_f23f02.jpeg",
+    desc: "Mindrill is an interactive task management application designed to help users organize their schedules, manage daily activities, and develop better time management skills.",
+    links: [
+      { url: "/Dokuemntasi Aplikasi Mindrill.pdf", label: "Dokumentasi Tampilan (PDF)" },
+      { url: "https://drive.google.com/drive/folders/1SagDTImuZ1Qrk-LcRXsbUISyM0PG7GqT?usp=sharing", label: "Download Aplikasi (Drive)" }
+    ]
+  },
+  {
+    title: "Bali International Science Fair",
+    tag: "2025 · International Fair",
+    image: "/bisf-thumbnail.jpg",
+    desc: "The Bali International Science Fair (BISF), organized by Yayasan Prestasi Belia Indonesia (YPBI), is an international competition that provides a platform for students to showcase their scientific knowledge, creativity, and innovations.",
+    links: [
+      { url: "/POSTER BISF.jpg", label: "Lihat Poster (JPG)" },
+      { url: "/Paper BISF (FINAL).pdf", label: "Baca Paper (PDF)" }
+    ]
+  },
+  {
+    title: "AGUSTUSANS 2025",
+    tag: "2025 · Event Poster",
+    image: "/agustusans 2025.jpg",
+    desc: "An inspiring independence day event poster celebrating national unity and diverse Indonesian cultural heritage at MAN 4 Jakarta, themed 'United in Independence, Colorful in Culture'.",
+    links: []
+  },
+  {
+    title: "Farewell Video Organisasi Santri",
+    tag: "2025 · Video Production",
+    image: "/WhatsApp Image 2026-11-04 at 22.09.59.jpeg",
+    desc: "A special farewell video project capturing memories, milestones, and heartfelt moments of the santri organization at MAN 4 Jakarta.",
+    links: [
+      { url: "https://drive.google.com/file/d/1rDrfNIs6a3PiuQFnV0HTSGqzj1YtJA0L/view?usp=drive_link", label: "Tonton Farewell Video (Drive)" }
+    ]
+  },
+  {
+    title: "Smart Farm For Smart City (IoT)",
+    tag: "2025 · Silver Medal WSEEC",
+    image: "/project-2.jpg",
+    desc: "Silver Medalist (Technology Category) di WSEEC 2025 Universitas Pancasila. Sistem pertanian cerdas berbasis IoT untuk mendukung lingkungan perkotaan.",
+    links: []
+  },
+  {
+    title: "Inorganic Waste to Electrical Energy",
+    tag: "2024 · Silver Medal I2ASPO",
+    image: "/project-3.jpg",
+    desc: "Silver Medalist (Energy Category) di I2ASPO 2024 ITS. Sistem terintegrasi pengubah sampah anorganik menjadi energi listrik.",
+    links: []
+  },
+  {
+    title: "Financial Literacy & Teen Extravagance",
+    tag: "2025 · Silver Medal BISF",
+    image: "/project-4.jpg",
+    desc: "Silver Medalist (Social Science Category) di BISF 2025 Universitas Warmadewa. Riset pengaruh defisit literasi keuangan terhadap perilaku konsumtif remaja.",
+    links: []
+  }
 ];
-
-function getCell(i){
-  const [cs, ce] = COLS[i % 3];
-  const [rs, re] = ROWS[Math.floor(i / 3)];
-  return { x: cs + 6, y: rs + 6, w: ce - cs - 12, h: re - rs - 12 };
-}
-function applyDomCrop(el, i){
-  const rect = el.getBoundingClientRect();
-  const W = rect.width || el.offsetWidth || 168;
-  const H = rect.height || el.offsetHeight || 224;
-  const c = getCell(i);
-  const sx = W / c.w, sy = H / c.h;
-  el.style.backgroundImage = `url("${SHEET_URL}")`;
-  el.style.backgroundRepeat = "no-repeat";
-  el.style.backgroundSize = `${SHEET_W * sx}px ${SHEET_H * sy}px`;
-  el.style.backgroundPosition = `${-c.x * sx}px ${-c.y * sy}px`;
-}
 
 const smMQ = window.matchMedia("(max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px)");
 const rmMQ = window.matchMedia("(prefers-reduced-motion:reduce)");
@@ -392,10 +341,7 @@ scene.background = new THREE.Color("#26232C");
 scene.fog = new THREE.Fog("#26232C", 10, 46);
 
 const camera = new THREE.PerspectiveCamera(window.innerWidth >= window.innerHeight ? 56 : 70, window.innerWidth / window.innerHeight, 0.05, 100);
-scene.add(new THREE.HemisphereLight(0xfffdf6, 0xe9cfa6, 1.55));
-scene.add(new THREE.AmbientLight(0xfff6e6, 0.55));
-
-const R = 18, RIN = 12.2, H = 6.2, PW = 1.36, PH = 1.36 * 763 / 567, PY = 1.95;
+const R = 18, RIN = 12.2, H = 6.2, PW = 1.48, PH = 1.92, PY = 1.95;
 
 function makeGradTex(stops, w = 4, h = 256){
   const cv = document.createElement("canvas");
@@ -445,7 +391,7 @@ ceiling.rotation.x = -Math.PI / 2;
 ceiling.position.y = H;
 scene.add(ceiling);
 
-/* Glow texture */
+/* Glow & Shadow textures */
 const glowCv = document.createElement("canvas");
 glowCv.width = 256; glowCv.height = 512;
 const gCtx = glowCv.getContext("2d");
@@ -483,32 +429,59 @@ const shTex = new THREE.CanvasTexture(shCv);
 
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const printMeshes = [];
-const printGroups = [];
 const frameMat = new THREE.MeshBasicMaterial({ color: "#B8893E" });
 const shadowMat = new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false });
+const placeholderMat = new THREE.MeshBasicMaterial({ color: "#1B1822" });
 
 function makeLabelTex(p){
   const cv = document.createElement("canvas");
-  cv.width = 640; cv.height = 260;
+  cv.width = 640; cv.height = 220;
   const ctx = cv.getContext("2d");
   ctx.fillStyle = "#F2ECE2";
-  ctx.font = "500 58px Newsreader, Georgia, serif";
-  ctx.fillText(p.artist, 30, 82);
-  ctx.font = "italic 400 54px Newsreader, Georgia, serif";
-  ctx.fillText(p.title, 30, 150);
-  ctx.globalAlpha = 0.7;
-  ctx.font = "400 30px 'DM Mono', monospace";
-  ctx.fillText(`${p.year} · PRINT`, 30, 215);
+  ctx.font = "500 44px Newsreader, Georgia, serif";
+  const shortTitle = p.title.length > 26 ? p.title.slice(0, 24) + "…" : p.title;
+  ctx.fillText(shortTitle, 24, 92);
+  ctx.globalAlpha = 0.72;
+  ctx.font = "400 26px 'DM Mono', monospace";
+  ctx.fillText(p.tag, 24, 152);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-const loader = new THREE.TextureLoader();
-loader.setCrossOrigin("anonymous");
+function makeProjectTexture(imgPath){
+  const cv = document.createElement("canvas");
+  cv.width = 600; cv.height = 780;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#1B1822";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
 
-function buildGallery(sheetTex){
-  const labelTextures = PRINTS.map(makeLabelTex);
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const targetRatio = cv.width / cv.height;
+    const imgRatio = img.width / img.height;
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (imgRatio > targetRatio) {
+      sw = img.height * targetRatio;
+      sx = (img.width - sw) / 2;
+    } else {
+      sh = img.width / targetRatio;
+      sy = (img.height - sh) / 2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+    tex.needsUpdate = true;
+  };
+  img.src = imgPath;
+  return tex;
+}
+
+function buildGallery(){
+  const labelTextures = PROJECTS.map(makeLabelTex);
+  const artTextures = PROJECTS.map((p) => makeProjectTexture(p.image));
 
   const addPrint = (index, angle, isOuter) => {
     const grp = new THREE.Group();
@@ -536,30 +509,27 @@ function buildGallery(sheetTex){
     frame.position.set(0, PY, 0.045);
     grp.add(frame);
 
-    const c = getCell(index);
-    const tex = sheetTex.clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(c.w / SHEET_W, c.h / SHEET_H);
-    tex.offset.set(c.x / SHEET_W, 1 - (c.y + c.h) / SHEET_H);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = maxAniso;
-
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex }));
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(PW, PH),
+      new THREE.MeshBasicMaterial({ map: artTextures[index] }) || placeholderMat
+    );
     art.position.set(0, PY, 0.077);
-    art.userData = { index, angle, isOuter, group: grp };
+    art.userData = { index, angle, isOuter };
     grp.add(art);
     printMeshes.push(art);
 
-    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92 * 260 / 640), new THREE.MeshBasicMaterial({ map: labelTextures[index], transparent: true, depthWrite: false }));
-    lbl.position.set(-PW / 2 + 0.46, PY - PH / 2 - 0.42, 0.02);
+    const lbl = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 1.15 * 220 / 640),
+      new THREE.MeshBasicMaterial({ map: labelTextures[index], transparent: true, depthWrite: false })
+    );
+    lbl.position.set(-PW / 2 + 0.56, PY - PH / 2 - 0.36, 0.02);
     grp.add(lbl);
 
     scene.add(grp);
-    printGroups.push(grp);
   };
 
-  for (let s = 0; s < 36; s++) addPrint(s % 9, s * Math.PI * 2 / 36, true);
-  for (let k = 0; k < 24; k++) addPrint((k + 4) % 9, (k + 0.5) * Math.PI * 2 / 24, false);
+  for (let s = 0; s < 36; s++) addPrint(s % PROJECTS.length, s * Math.PI * 2 / 36, true);
+  for (let k = 0; k < 24; k++) addPrint((k + 4) % PROJECTS.length, (k + 0.5) * Math.PI * 2 / 24, false);
 }
 
 /* Camera & Interaction */
@@ -589,8 +559,8 @@ function applyCamera(){
 function setHint(isFocus){
   const h = document.getElementById("hint");
   h.innerHTML = isFocus
-    ? `<span class="mask"><span>Click the painting to open it</span></span><span class="mask"><span>Esc or click away to step back</span></span>`
-    : `<span class="mask"><span>Scroll or drag to walk round</span></span><span class="mask"><span>Click a painting to look closer</span></span>`;
+    ? `<span class="mask"><span>Click the project to open it</span></span><span class="mask"><span>Esc or click away to step back</span></span>`
+    : `<span class="mask"><span>Scroll or drag to walk round</span></span><span class="mask"><span>Click a project to look closer</span></span>`;
 }
 
 function startGlide(toPose, dur = 0.95){
@@ -654,7 +624,7 @@ window.addEventListener("pointerup", (e) => {
     if (hit){
       const obj = hit.object;
       if (focused === obj){
-        openPrint(obj.userData.index);
+        openProject(obj.userData.index);
       } else {
         focused = obj;
         let a = obj.userData.angle;
@@ -685,100 +655,109 @@ function snapStep(d){
 document.getElementById("prevBtn").onclick = () => snapStep(-1);
 document.getElementById("nextBtn").onclick = () => snapStep(1);
 
+/* Search Logic */
+const searchInput = document.getElementById("searchInput");
+const searchResults = document.getElementById("searchResults");
+
+function renderSearch(q){
+  const term = q.trim().toLowerCase();
+  if (!term) {
+    searchResults.classList.remove("open");
+    return;
+  }
+  const matches = PROJECTS
+    .map((p, index) => ({ p, index }))
+    .filter(({ p }) => p.title.toLowerCase().includes(term) || p.tag.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term));
+
+  searchResults.innerHTML = "";
+  if (!matches.length) {
+    searchResults.innerHTML = `<div class="search-empty">No project found</div>`;
+  } else {
+    matches.forEach(({ p, index }) => {
+      const btn = document.createElement("button");
+      btn.className = "search-item";
+      btn.innerHTML = `<img class="search-thumb" src="${p.image}" alt="" /><div class="search-meta"><div class="search-title">${p.title}</div><div class="search-sub">${p.tag}</div></div>`;
+      btn.onclick = () => {
+        searchResults.classList.remove("open");
+        searchInput.value = "";
+        openProject(index);
+      };
+      searchResults.appendChild(btn);
+    });
+  }
+  searchResults.classList.add("open");
+}
+
+searchInput.addEventListener("input", (e) => renderSearch(e.target.value));
+searchInput.addEventListener("focus", (e) => { if (e.target.value.trim()) renderSearch(e.target.value); });
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search-wrap")) searchResults.classList.remove("open");
+});
+
 window.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    searchInput.focus();
+    return;
+  }
+  if (document.activeElement === searchInput) {
+    if (e.key === "Escape") { searchResults.classList.remove("open"); searchInput.blur(); }
+    return;
+  }
   if (e.key === "Escape"){
-    if (drawer.classList.contains("open")) closeDrawer();
+    if (page.classList.contains("open") || list.classList.contains("open")) backToGallery();
     else if (focused) stepBack();
   }
   if (e.key === "ArrowRight" || e.key === "ArrowDown") snapStep(1);
   if (e.key === "ArrowLeft" || e.key === "ArrowUp") snapStep(-1);
 });
 
-/* UI: Print Page, List, Bag */
+/* UI: Project Detail & List */
 const nav = document.getElementById("nav");
 const gui = document.getElementById("gui");
 const page = document.getElementById("page");
 const list = document.getElementById("list");
-const drawer = document.getElementById("drawer");
-let curIdx = 0, qty = 1, selPaper = "Art Paper", selSize = '11.7 × 16.5" (A3)', selSig = "Unsigned", selFrame = "Unframed";
-const bag = [];
 
-const makeChips = (id, items, getVal, setVal, lblId) => {
-  const el = document.getElementById(id);
-  el.innerHTML = "";
-  items.forEach((it) => {
-    const b = document.createElement("button");
-    b.className = "chip" + (getVal() === it ? " on" : "");
-    b.textContent = it;
-    b.onclick = () => {
-      setVal(it);
-      document.getElementById(lblId).textContent = it;
-      [...el.children].forEach(c => c.classList.toggle("on", c.textContent === it));
-    };
-    el.appendChild(b);
-  });
-};
+function makeCard(idx){
+  const p = PROJECTS[idx];
+  const d = document.createElement("button");
+  d.className = "card";
+  d.innerHTML = `<img class="card-art" src="${p.image}" alt="${p.title}" /><div class="card-title">${p.title}</div><div class="card-artist">${p.tag}</div>`;
+  d.onclick = () => openProject(idx);
+  return d;
+}
 
-function renderPage(i){
-  curIdx = i; qty = 1;
-  const p = PRINTS[i];
+function openProject(i){
+  const p = PROJECTS[i];
+  document.getElementById("pageArt").src = p.image;
+  document.getElementById("pMeta").textContent = p.tag;
   document.getElementById("pTitle").textContent = p.title;
-  document.getElementById("pArtist").textContent = p.artist;
-  document.getElementById("pDesc").textContent = `${p.desc}, painted in soft candlelit Victorian tones. Printed on archival paper with a soft matte finish.`;
-  document.getElementById("pPrice").textContent = `$ ${p.price.toFixed(2)}`;
-  document.getElementById("qtyVal").textContent = "1";
-  applyDomCrop(document.getElementById("pageArt"), i);
+  document.getElementById("pDesc").textContent = p.desc;
 
-  makeChips("paperChips", ["Art Paper","Fine Art Paper","Recycled Paper"], () => selPaper, v => selPaper = v, "lblPaper");
-  makeChips("sizeChips", ['11.7 × 16.5" (A3)','16.5 × 23.4" (A2)','23.4 × 33.1" (A1)','33.1 × 46.8" (A0)'], () => selSize, v => selSize = v, "lblSize");
-  makeChips("sigChips", ["Unsigned","Signed and Numbered"], () => selSig, v => selSig = v, "lblSig");
-
-  const fc = document.getElementById("frameChips");
-  fc.innerHTML = "";
-  [["Unframed","none"],["Classic Frame","0 0 0 4px #C99A63"],["Framed Canvas","0 0 0 5px #1d1b24"]].forEach(([name, sh]) => {
-    const b = document.createElement("button");
-    b.className = "frame-chip" + (selFrame === name ? " on" : "");
-    b.innerHTML = `<div class="frame-thumb" style="box-shadow:${sh}"></div><span>${name}</span>`;
-    applyDomCrop(b.firstChild, i);
-    b.onclick = () => {
-      selFrame = name;
-      document.getElementById("lblFrame").textContent = name;
-      [...fc.children].forEach(c => c.classList.remove("on"));
-      b.classList.add("on");
-    };
-    fc.appendChild(b);
+  const linksEl = document.getElementById("pLinks");
+  linksEl.innerHTML = "";
+  (p.links || []).forEach((lk) => {
+    const a = document.createElement("a");
+    a.className = "p-link";
+    a.href = lk.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.innerHTML = `<span>${lk.label}</span><span>↗</span>`;
+    linksEl.appendChild(a);
   });
 
   const cr = document.getElementById("collRow");
   cr.innerHTML = "";
-  for (let k = 0; k < 4; k++){
-    const idx = (i + k) % 9;
-    cr.appendChild(makeCard(idx));
+  for (let k = 1; k <= 4; k++) {
+    cr.appendChild(makeCard((i + k) % PROJECTS.length));
   }
-}
 
-function makeCard(idx){
-  const p = PRINTS[idx];
-  const d = document.createElement("button");
-  d.className = "card";
-  d.innerHTML = `<div class="card-art"></div><div class="card-title">${p.title}</div><div class="card-artist">${p.artist}</div><div class="card-price">$ ${p.price.toFixed(2)}</div>`;
-  d.onclick = () => openPrint(idx);
-  requestAnimationFrame(() => applyDomCrop(d.firstChild, idx));
-  return d;
-}
-
-function openPrint(i){
-  renderPage(i);
   list.classList.remove("open");
   page.classList.add("open");
   page.scrollTop = 0;
   gui.classList.add("hidden");
   nav.classList.add("solid");
   document.getElementById("pill").classList.remove("show");
-  ["pageMeta","pageRight","pageColl"].forEach(id => document.getElementById(id).classList.remove("show"));
-  setTimeout(() => {
-    ["pageMeta","pageRight","pageColl"].forEach(id => document.getElementById(id).classList.add("show"));
-  }, reduced() ? 0 : 1000);
 }
 
 function openList(){
@@ -789,7 +768,7 @@ function openList(){
   document.getElementById("togGallery").classList.remove("active");
   document.getElementById("togList").classList.add("active");
   const lg = document.getElementById("listGrid");
-  if (!lg.children.length) PRINTS.forEach((_, i) => lg.appendChild(makeCard(i)));
+  if (!lg.children.length) PROJECTS.forEach((_, i) => lg.appendChild(makeCard(i)));
 }
 
 function backToGallery(){
@@ -801,59 +780,12 @@ function backToGallery(){
   document.getElementById("togList").classList.remove("active");
 }
 
-function renderBag(){
-  const items = document.getElementById("drawerItems");
-  const badge = document.getElementById("bagBadge");
-  const totalQty = bag.reduce((s, x) => s + x.qty, 0);
-  badge.textContent = String(totalQty);
-  badge.classList.toggle("show", totalQty > 0);
-  if (!bag.length){
-    items.innerHTML = `<div class="bag-empty">YOUR BAG IS EMPTY</div>`;
-    document.getElementById("bagSub").textContent = "$ 0.00";
-    return;
-  }
-  items.innerHTML = "";
-  let sum = 0;
-  bag.forEach((it, idx) => {
-    const p = PRINTS[it.index];
-    sum += p.price * it.qty;
-    const row = document.createElement("div");
-    row.className = "bag-row";
-    row.innerHTML = `<div class="bag-thumb"></div><div class="bag-meta"><div class="bag-title">${p.title}</div><div class="bag-artist">${p.artist}</div><div class="bag-size">${it.size}</div><div class="bag-ctrl"><span>Qty ${it.qty}</span><button data-rm="${idx}">Remove</button></div></div>`;
-    items.appendChild(row);
-    requestAnimationFrame(() => applyDomCrop(row.firstChild, it.index));
-    row.querySelector("[data-rm]").onclick = () => { bag.splice(idx, 1); renderBag(); };
-  });
-  document.getElementById("bagSub").textContent = `$ ${sum.toFixed(2)}`;
-}
-const openDrawer = () => { renderBag(); drawer.classList.add("open"); };
-const closeDrawer = () => drawer.classList.remove("open");
-
-document.getElementById("qtyMinus").onclick = () => { qty = Math.max(1, qty - 1); document.getElementById("qtyVal").textContent = String(qty); };
-document.getElementById("qtyPlus").onclick = () => { qty = Math.min(9, qty + 1); document.getElementById("qtyVal").textContent = String(qty); };
-document.getElementById("addBtn").onclick = () => {
-  const existing = bag.find(x => x.index === curIdx && x.size === selSize);
-  if (existing) existing.qty += qty;
-  else bag.push({ index: curIdx, size: selSize, qty });
-  openDrawer();
-};
-document.getElementById("bagBtn").onclick = openDrawer;
-document.getElementById("closeDrawer").onclick = closeDrawer;
 document.getElementById("togGallery").onclick = backToGallery;
 document.getElementById("togList").onclick = openList;
 document.getElementById("enterBtn").onclick = openList;
-document.getElementById("navShop").onclick = openList;
-document.getElementById("navIndex").onclick = backToGallery;
-document.getElementById("logoBtn").onclick = backToGallery;
-
-document.querySelectorAll(".acc-head").forEach((h) => {
-  h.onclick = () => {
-    const item = h.parentElement;
-    const body = item.querySelector(".acc-body");
-    item.classList.toggle("open");
-    body.style.maxHeight = item.classList.contains("open") ? body.scrollHeight + "px" : "0px";
-  };
-});
+document.getElementById("btnBackGallery").onclick = backToGallery;
+document.getElementById("btnAllList").onclick = openList;
+document.getElementById("listBackBtn").onclick = backToGallery;
 
 function positionEnterLink(){
   const link = document.getElementById("enterBtn");
@@ -869,7 +801,6 @@ function onResize(){
   camera.fov = window.innerWidth >= window.innerHeight ? 56 : 70;
   camera.updateProjectionMatrix();
   positionEnterLink();
-  if (page.classList.contains("open")) applyDomCrop(document.getElementById("pageArt"), curIdx);
 }
 window.addEventListener("resize", onResize);
 
@@ -887,11 +818,9 @@ function startEntrance(){
   }
 }
 
-loader.load(SHEET_URL, (tex) => {
-  buildGallery(tex);
-  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(startEntrance);
-}, undefined, startEntrance);
-setTimeout(startEntrance, 4000);
+buildGallery();
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(startEntrance);
+setTimeout(startEntrance, 3000);
 
 let last = performance.now();
 function loop(now){
