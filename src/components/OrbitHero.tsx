@@ -9,7 +9,7 @@ const CSS = `
   width: 100%;
   height: calc(981px * var(--oh-s));
   overflow: hidden;
-  background-color: #fbfaf7;
+  background-color: transparent;
   color: #1d1d1d;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
